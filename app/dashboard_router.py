@@ -172,3 +172,33 @@ def get_subscription_endpoint():
 @dashboard_router.post("/subscription/renew")
 def renew_subscription_endpoint(days: int = 30):
     return renew_subscription(days, config.CLINIC_SLUG)
+
+class QuickAddPayload(BaseModel):
+    name: str
+    phone: str
+    date: str
+    time: str
+    doctor_id: int | None = 1
+
+@dashboard_router.post("/quick-add")
+def quick_add_appointment(payload: QuickAddPayload):
+    from app.receptionist import book_appointment, get_active_holds_for_date
+    doc_id = payload.doctor_id or 1
+    if payload.time[:5] in get_active_holds_for_date(payload.date, doc_id, exclude_phone=payload.phone):
+        raise HTTPException(status_code=409, detail=f"Slot {payload.time} is currently held by an active WhatsApp booking session.")
+    ok, msg = book_appointment(payload.name.strip(), payload.phone.strip(), payload.date.strip(), payload.time.strip(), doc_id)
+    if not ok:
+        raise HTTPException(status_code=400, detail=msg)
+    return {"status": "success", "message": msg}
+
+@dashboard_router.post("/mark-incremental/{appointment_id}")
+def mark_appointment_incremental(appointment_id: int):
+    conn = get_db()
+    try:
+        conn.execute("ALTER TABLE appointments ADD COLUMN is_incremental INTEGER DEFAULT 0")
+    except Exception:
+        pass
+    conn.execute("UPDATE appointments SET status = 'completed', is_incremental = 1 WHERE id = ?", (appointment_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "success", "appointment_id": appointment_id}

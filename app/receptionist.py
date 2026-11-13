@@ -275,6 +275,13 @@ def reschedule_appointment(phone: str, target_date: str, raw_time: str) -> str:
 
 
 def get_matching_waitlisted_candidate(target_date: str, slot_time: str = None, doctor_id: int = None):
+    if slot_time:
+        try:
+            slot_dt = datetime.strptime(f"{target_date} {slot_time[:5]}", "%Y-%m-%d %H:%M")
+            if (slot_dt - datetime.now()).total_seconds() < 7200:
+                return None
+        except ValueError:
+            pass
     conn = get_db()
     c = conn.cursor()
     params = [target_date]
@@ -391,3 +398,42 @@ def cancel_patient_appointment(phone: str, appt_id: int = None) -> str:
             )
 
     return f"❌ Your appointment #{target['id']} on *{target['appointment_time']}* has been cancelled.{promoted_note}"
+
+def ensure_slot_holds_table(conn):
+    conn.execute("CREATE TABLE IF NOT EXISTS slot_holds (id INTEGER PRIMARY KEY AUTOINCREMENT, doctor_id INTEGER NOT NULL, slot_datetime TEXT NOT NULL, holder_phone TEXT NOT NULL, expires_at TEXT NOT NULL, UNIQUE(doctor_id, slot_datetime))")
+    conn.execute("DELETE FROM slot_holds WHERE expires_at <= datetime('now', 'localtime')")
+
+def place_slot_hold(phone: str, target_date: str, slot_time: str, doctor_id: int = 1, minutes: int = 10) -> bool:
+    conn = get_db()
+    ensure_slot_holds_table(conn)
+    full_dt = f"{target_date} {slot_time}:00"
+    c = conn.cursor()
+    c.execute("SELECT 1 FROM appointments WHERE appointment_time = ? AND doctor_id = ? AND status = 'confirmed'", (full_dt, doctor_id))
+    if c.fetchone():
+        conn.close()
+        return False
+    c.execute("SELECT holder_phone FROM slot_holds WHERE doctor_id = ? AND slot_datetime = ? AND expires_at > datetime('now', 'localtime')", (doctor_id, full_dt))
+    row = c.fetchone()
+    if row and row["holder_phone"] != phone:
+        conn.close()
+        return False
+    c.execute("INSERT OR REPLACE INTO slot_holds (doctor_id, slot_datetime, holder_phone, expires_at) VALUES (?, ?, ?, datetime('now', 'localtime', ?))", (doctor_id, full_dt, phone, f"+{minutes} minutes"))
+    conn.commit()
+    conn.close()
+    return True
+
+def release_slot_hold(target_date: str, slot_time: str, doctor_id: int = 1):
+    conn = get_db()
+    ensure_slot_holds_table(conn)
+    conn.execute("DELETE FROM slot_holds WHERE doctor_id = ? AND slot_datetime = ?", (doctor_id, f"{target_date} {slot_time}:00"))
+    conn.commit()
+    conn.close()
+
+def get_active_holds_for_date(target_date: str, doctor_id: int = 1, exclude_phone: str = "") -> set[str]:
+    conn = get_db()
+    ensure_slot_holds_table(conn)
+    c = conn.cursor()
+    c.execute("SELECT slot_datetime FROM slot_holds WHERE doctor_id = ? AND slot_datetime LIKE ? AND holder_phone != ?", (doctor_id, f"{target_date}%", exclude_phone))
+    held = {r["slot_datetime"].split()[1][:5] for r in c.fetchall()}
+    conn.close()
+    return held

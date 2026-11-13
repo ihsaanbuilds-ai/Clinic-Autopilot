@@ -22,6 +22,9 @@ from app.receptionist import (
     cancel_patient_appointment,
     get_matching_waitlisted_candidate,
     promote_waitlist_candidate,
+    place_slot_hold,
+    release_slot_hold,
+    get_active_holds_for_date,
 )
 from app.session_manager import get_session, update_session, clear_session
 from app.escalation_manager import (
@@ -53,8 +56,10 @@ STANDARD_CLINIC_SLOTS = [
 
 EMERGENCY_KEYWORDS = [
     "chest pain", "can't breathe", "cannot breathe", "breathless", "shortness of breath",
-    "bleeding heavily", "unresponsive", "unconscious", "heart attack", "stroke",
-    "severe burn", "poison", "head injury", "convulsion", "seizure", "severe dizziness",
+    "bleeding heavily", "uncontrolled bleeding", "won't stop bleeding", "unresponsive", "unconscious",
+    "heart attack", "stroke", "severe burn", "poison", "head injury", "convulsion", "seizure",
+    "severe dizziness", "facial swelling", "face swelling", "jaw fracture", "broken jaw",
+    "knocked out tooth", "difficulty swallowing", "can't swallow", "cannot swallow",
     "pain in chest", "nenju vedhana", "shwasam muttal", "blood varunnu", "kooduthal chora",
 ]
 
@@ -473,6 +478,7 @@ def book_slot_in_db(clean_phone: str, final_name: str, target_date: str, target_
             (final_name, clean_phone, doctor_name, appointment_datetime, doctor_id),
         )
         conn.commit()
+        release_slot_hold(target_date, target_time, doctor_id)
         clear_session(clean_phone)
         return (
             f"✅ *Appointment Confirmed!*\n\n"
@@ -663,6 +669,8 @@ def handle_receptionist_ai(incoming_msg: str, sender_phone: str, profile_name: s
 
         if 0 <= choice_idx < len(open_slots):
             chosen_24h, _ = open_slots[choice_idx]
+            if not place_slot_hold(clean_phone, target_date, chosen_24h, doctor_id):
+                return "⚠️ That slot was just taken or held by another patient. Reply *'Available slots'* to see updated openings."
             final_name = custom_name or (profile_name if profile_name != "Patient" else "Patient")
             return book_slot_in_db(clean_phone, final_name, target_date, chosen_24h, doctor_id)
         return f"⚠️ Invalid option number. Please reply with a number between *1* and *{len(open_slots)}*."

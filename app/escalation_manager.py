@@ -72,17 +72,16 @@ def trigger_escalation(phone: str, name: str, reason: str = "Requested human sta
 
 
 def trigger_emergency_escalation(phone: str, name: str, reason: str) -> str:
-    """Log a red-flag emergency for staff follow-up and return the patient message."""
+    """Log a red-flag emergency for staff follow-up and return a strict non-diagnostic directive."""
     from app.config import EMERGENCY_NUMBERS
-
     log_escalation(phone, name, f"EMERGENCY: {reason}")
     return (
-        "🚨 *EMERGENCY MEDICAL NOTICE*:\n"
-        "If you or the patient are experiencing acute symptoms like severe chest pain, "
-        "breathing difficulty, or heavy bleeding, please call "
-        f"*{EMERGENCY_NUMBERS}* immediately or visit the nearest Hospital Emergency Room.\n\n"
-        "📍 *Emergency Map*: https://maps.google.com/?q=Hospital+Emergency+Near+Me\n"
-        "Our clinic staff has been alerted to your message."
+        "🚨 *URGENT MEDICAL / DENTAL NOTICE*:\n"
+        "This automated scheduling line cannot evaluate or manage medical or dental emergencies.\n\n"
+        f"If you are experiencing severe pain, uncontrolled bleeding, facial swelling, "
+        f"or breathing difficulty, please call *{EMERGENCY_NUMBERS}* immediately or proceed "
+        "to the nearest Hospital Emergency Room.\n\n"
+        "Automated scheduling has been paused and our clinic team has been alerted."
     )
 
 

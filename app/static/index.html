@@ -99,6 +99,30 @@
             </div>
         </div>
 
+        <!-- Active Human Escalations Alert Strip -->
+        <div id="escalation-banner" class="hidden mb-6 bg-amber-950/70 border border-amber-500/50 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">🚨 Action Required: Bot Paused for Staff Reply</span>
+            </div>
+            <div id="escalation-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Front-Desk Quick-Add (Single Source of Truth) -->
+        <div class="mb-6 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">⚡ Quick-Add Walk-In / Call:</span>
+            <input id="qa-name" type="text" placeholder="Patient Name" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <input id="qa-phone" type="text" placeholder="Phone (e.g. 9876543210)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+            <select id="qa-time" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white">
+                <option value="10:00">10:00 AM</option>
+                <option value="10:30">10:30 AM</option>
+                <option value="11:30">11:30 AM</option>
+                <option value="14:30">02:30 PM</option>
+                <option value="16:30">04:30 PM</option>
+            </select>
+            <button onclick="submitQuickAdd()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition">+ Add Booking</button>
+            <span id="qa-status" class="text-xs text-slate-400"></span>
+        </div>
+
         <!-- Tables Layout: Appointments & Waitlist -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Active Appointments Card -->
@@ -256,6 +280,20 @@
                 document.getElementById('stat-cancellations').innerText = data.cancelled_count || 0;
                 document.getElementById('stat-escalations').innerText = data.escalation_count || 0;
 
+                const escBanner = document.getElementById('escalation-banner');
+                const escList = document.getElementById('escalation-list');
+                if (data.escalations && data.escalations.length > 0) {
+                    escBanner.classList.remove('hidden');
+                    escList.innerHTML = data.escalations.map(e => `
+                        <div class="flex items-center justify-between bg-slate-900/90 border border-amber-500/30 rounded-xl px-3 py-2">
+                            <div><span class="font-bold text-white">${escapeHTML(e.patient_name || 'Patient')}</span> <span class="font-mono text-amber-300">(${escapeHTML(e.patient_phone)})</span> — <span class="text-slate-300">${escapeHTML(e.reason)}</span></div>
+                            <button onclick="resumeBot('${escapeHTML(e.patient_phone)}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg font-bold text-[11px] transition">Resume Bot</button>
+                        </div>
+                    `).join('');
+                } else {
+                    escBanner.classList.add('hidden');
+                }
+
                 const apptTbody = document.getElementById('appointments-tbody');
                 if (data.appointments && data.appointments.length > 0) {
                     apptTbody.innerHTML = data.appointments.map(a => `
@@ -268,6 +306,7 @@
                                 ${a.status === 'confirmed' ? `
                                     <div class="inline-flex gap-1">
                                         <button onclick="setApptStatus(${a.id}, 'completed')" class="px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded text-[11px] font-bold transition">Arrived</button>
+                                        <button onclick="markIncremental(${a.id})" class="px-2 py-1 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 rounded text-[11px] font-bold transition" title="Attended & would have been lost without bot">✓ Incremental</button>
                                         <button onclick="setApptStatus(${a.id}, 'no_show')" class="px-2 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded text-[11px] font-bold transition">No-Show</button>
                                     </div>
                                 ` : `<span class="text-slate-500 text-[11px]">Logged</span>`}
@@ -294,6 +333,32 @@
             } catch (err) {
                 console.error("Failed to load metrics", err);
             }
+        }
+
+        async function submitQuickAdd() {
+            const name = document.getElementById('qa-name').value.trim();
+            const phone = document.getElementById('qa-phone').value.trim();
+            const time = document.getElementById('qa-time').value;
+            const date = document.getElementById('target_date').value;
+            const st = document.getElementById('qa-status');
+            if (!name || !phone) { st.innerText = "Enter name & phone"; return; }
+            const res = await apiFetch('/api/dashboard/quick-add', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name, phone, date, time }) });
+            const data = await res.json();
+            if (!res.ok) { st.innerText = data.detail || "Error"; return; }
+            st.innerText = "Booked!";
+            document.getElementById('qa-name').value = "";
+            document.getElementById('qa-phone').value = "";
+            fetchMetrics();
+        }
+
+        async function resumeBot(phone) {
+            await apiFetch('/api/dashboard/resolve-escalation', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ phone }) });
+            fetchMetrics();
+        }
+
+        async function markIncremental(id) {
+            await apiFetch(`/api/dashboard/mark-incremental/${id}`, { method: 'POST' });
+            fetchMetrics();
         }
 
         async function loadLicenseStatus() {

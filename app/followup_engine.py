@@ -92,22 +92,13 @@ def handle_feedback_response(phone: str, text: str) -> str | None:
     conn.commit()
     conn.close()
 
-    if score >= 4:
-        return (
-            f"🌟 We're so glad to hear you're feeling better, {record['patient_name']}!\n\n"
-            f"If you had a good experience with {config.DOCTOR_NAME}, please take 30 seconds to "
-            f"support our clinic with a Google review:\n"
-            f"🔗 {config.GOOGLE_REVIEW_LINK}\n\n"
-            "Thank you and stay healthy! 🩺"
-        )
+    if score <= 3:
+        from app.escalation_manager import log_escalation
+        log_escalation(phone, record["patient_name"], f"Post-consult feedback score {score} (needs follow-up)")
 
-    # Poor outcome → hand to front desk (non-clinical follow-up), never diagnose.
-    from app.escalation_manager import log_escalation
-
-    log_escalation(phone, record["patient_name"], f"Post-consult feedback score {score} (needs follow-up)")
     return (
-        f"We're sorry to hear you're still not feeling well, {record['patient_name']}.\n\n"
-        "Our clinic front desk has been notified and will reach out to arrange a follow-up visit. "
-        "Would you like to book a slot now? Reply with a preferred day/time "
-        "(e.g., *'Book follow-up tomorrow 10am'*)."
+        f"Thank you for sharing your feedback, {record['patient_name']}.\n\n"
+        f"If you would like to leave an honest public review of your visit with {config.DOCTOR_NAME}, "
+        f"you can share it here:\n🔗 {config.GOOGLE_REVIEW_LINK}\n\n"
+        "If you need a follow-up appointment or assistance from our front desk, reply *'Speak to staff'* anytime."
     )
