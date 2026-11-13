@@ -4,25 +4,29 @@ services:
     env: python
     region: singapore
     plan: standard
-    buildCommand: "pip install -r requirements.txt && python3 migrate_db.py && python3 migrate_sessions.py && python3 migrate_escalation.py && python3 migrate_followups.py && python3 migrate_multidoctor.py && python3 migrate_licenses.py"
+    buildCommand: "pip install -r requirements.txt && python3 migrate_db.py && python3 migrate_sessions.py && python3 migrate_escalation.py && python3 migrate_followups.py && python3 migrate_multidoctor.py && python3 migrate_licenses.py && python3 migrate_mumbai_v2.py"
     startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
+      - key: ADMIN_SECRET
+        sync: false
       - key: CLINIC_NAME
-        value: "Dr. Kurian's Medical Clinic"
+        value: "SmileCare Dental Studio, Andheri West"
       - key: DOCTOR_NAME
-        value: "Dr. Kurian"
+        value: "Dr. Neha Kulkarni (BDS, MDS)"
       - key: DOCTOR_PHONE
         value: "+918928740867"
       - key: CONSULTATION_FEE
         value: "500"
       - key: FOLLOWUP_FEE
-        value: "300"
+        value: "250"
       - key: CLINIC_LOCATION
-        value: "2nd Floor, Apex Health Centre, Main Road, Thiruvananthapuram"
+        value: "204, Crystal Plaza, Link Road, Andheri West, Mumbai 400053"
       - key: GOOGLE_REVIEW_LINK
-        value: "https://g.page/r/dr-kurian-clinic/review"
+        value: "https://g.page/r/your-mumbai-dental-clinic/review"
+      - key: GEMINI_API_KEY
+        sync: false
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
