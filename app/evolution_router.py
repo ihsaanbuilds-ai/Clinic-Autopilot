@@ -1,3 +1,4 @@
+from app import config
 import requests
 from fastapi import APIRouter, Request, BackgroundTasks
 import sqlite3
@@ -85,10 +86,10 @@ def process_patient_message(sender_phone: str, patient_name: str, body: str) -> 
     intent = parsed.get("intent")
 
     if intent == "faq_timings":
-        return f"Hello {patient_name}! Our clinic hours are Monday to Saturday, 9:00 AM – 1:00 PM and 4:30 PM – 8:00 PM. Closed on Sundays."
+        return f"Hello {patient_name}! Our clinic hours are {config.CLINIC_HOURS_TEXT}"
     
     if intent == "faq_location":
-        return f"We are located at 2nd Floor, Apex Health Centre, Main Road. Google Maps: https://maps.google.com/?q=Apex+Health+Centre"
+        return f"We are located at {config.CLINIC_LOCATION}"
 
     if intent == "book":
         target_date = parsed.get("date") or str(today + timedelta(days=1))
@@ -110,7 +111,7 @@ def process_patient_message(sender_phone: str, patient_name: str, body: str) -> 
         return msg
 
     return (
-        f"Hello {patient_name}, welcome to Dr. Kurian's Medical Clinic.\n\n"
+        f"Hello {patient_name}, welcome to {config.CLINIC_NAME}.\n\n"
         "How can I help you today?\n"
         "• Reply *'Book'* to schedule an appointment\n"
         "• Reply *'Slots tomorrow'* to check openings\n"
