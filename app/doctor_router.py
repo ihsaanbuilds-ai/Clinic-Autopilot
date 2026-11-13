@@ -60,7 +60,7 @@ EMERGENCY_KEYWORDS = [
     "heart attack", "stroke", "severe burn", "poison", "head injury", "convulsion", "seizure",
     "severe dizziness", "facial swelling", "face swelling", "jaw fracture", "broken jaw",
     "knocked out tooth", "difficulty swallowing", "can't swallow", "cannot swallow",
-    "pain in chest", "nenju vedhana", "shwasam muttal", "blood varunnu", "kooduthal chora",
+    "pain in chest", "seene mein dard", "saans nahi aa rahi", "bahut khoon", "chehre par sujan", "daat toot gaya", "chhatit dukhne", "shwas ghyayla tras", "khup raktasrav",
 ]
 
 
