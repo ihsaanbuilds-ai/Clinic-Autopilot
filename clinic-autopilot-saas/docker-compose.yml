@@ -1,0 +1,154 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # CONTROL PLANE DATABASE (PostgreSQL)
+  # ============================================
+  control-db:
+    image: postgres:16-alpine
+    container_name: clinic-autopilot-control-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinic_autopilot_control
+    ports:
+      - "5432:5432"
+    volumes:
+      - control-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ============================================
+  # REDIS (Sessions, Queue, Caching)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: clinic-autopilot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ============================================
+  # NEXT.JS WEB APP (Control Plane)
+  # ============================================
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: clinic-autopilot-web
+    environment:
+      - CONTROL_PLANE_DATABASE_URL=postgresql://postgres:postgres@control-db:5432/clinic_autopilot_control?schema=public
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+    env_file:
+      - .env.local
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      control-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: npm run dev
+
+  # ============================================
+  # PROVISIONING WORKER (Background Jobs)
+  # ============================================
+  provisioning-worker:
+    build:
+      context: .
+      dockerfile: provisioning-worker/Dockerfile
+    container_name: clinic-autopilot-provisioning
+    environment:
+      - CONTROL_PLANE_DATABASE_URL=postgresql://postgres:postgres@control-db:5432/clinic_autopilot_control?schema=public
+      - REDIS_URL=redis://redis:6379
+      - EXOTEL_API_KEY=${EXOTEL_API_KEY}
+      - EXOTEL_API_TOKEN=${EXOTEL_API_TOKEN}
+      - EXOTEL_ACCOUNT_SID=${EXOTEL_ACCOUNT_SID}
+      - EXOTEL_BASE_URL=${EXOTEL_BASE_URL}
+      - SARVAM_API_KEY=${SARVAM_API_KEY}
+      - NODE_ENV=development
+    env_file:
+      - .env.local
+    volumes:
+      - ./provisioning-worker:/app
+      - /app/node_modules
+    depends_on:
+      control-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: npm run dev
+
+  # ============================================
+  # BAILEYS MANAGER (WhatsApp Sessions)
+  # ============================================
+  baileys-manager:
+    build:
+      context: .
+      dockerfile: baileys-manager/Dockerfile
+    container_name: clinic-autopilot-baileys
+    environment:
+      - CONTROL_PLANE_DATABASE_URL=postgresql://postgres:postgres@control-db:5432/clinic_autopilot_control?schema=public
+      - REDIS_URL=redis://redis:6379
+      - NODE_ENV=development
+    env_file:
+      - .env.local
+    volumes:
+      - ./baileys-manager:/app
+      - baileys-sessions:/app/data/sessions
+      - /app/node_modules
+    depends_on:
+      control-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: npm run dev
+
+  # ============================================
+  # CLINIC CORE WORKERS (One per clinic - Dynamic)
+  # These are started by the provisioning worker
+  # ============================================
+  # Example clinic-core service (uncomment and customize per clinic):
+  # clinic-core-example:
+  #   build:
+  #     context: ../clinic-autopilot-core
+  #     dockerfile: Dockerfile
+  #   container_name: clinic-autopilot-core-example
+  #   environment:
+  #     - CLINIC_ID=example-clinic
+  #     - CONTROL_PLANE_DATABASE_URL=postgresql://postgres:postgres@control-db:5432/clinic_autopilot_control?schema=public
+  #     - REDIS_URL=redis://redis:6379
+  #     - SARVAM_API_KEY=${SARVAM_API_KEY}
+  #     - OPENAI_API_KEY=${OPENAI_API_KEY}
+  #     - LOG_LEVEL=INFO
+  #   depends_on:
+  #     - control-db
+  #     - redis
+  #   restart: unless-stopped
+  #
+  # NOTE: In production, these are dynamically created by the provisioning worker
+  # Each clinic gets its own PostgreSQL database and clinic-core container
+
+volumes:
+  control-db-data:
+  redis-data:
+  baileys-sessions:
+
+networks:
+  default:
+    name: clinic-autopilot-network

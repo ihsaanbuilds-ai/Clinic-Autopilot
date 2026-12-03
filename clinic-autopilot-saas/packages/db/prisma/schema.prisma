@@ -1,0 +1,331 @@
+// Control Plane Database Schema
+// Manages multi-clinic SaaS: clinics, subscriptions, provisioning, billing
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("CONTROL_PLANE_DATABASE_URL")
+}
+
+// ============================================
+// ENUMS
+// ============================================
+
+enum ClinicStatus {
+  PROVISIONING
+  ACTIVE
+  SUSPENDED
+  CANCELLED
+  TRIAL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  TRIALING
+  INCOMPLETE
+}
+
+enum SubscriptionPlan {
+  STARTER
+  GROWTH
+  PRO
+}
+
+enum ProvisioningStatus {
+  PENDING
+  DATABASE_CREATED
+  EXOTEL_PROVISIONED
+  BAILEYS_STARTED
+  COMPLETED
+  FAILED
+}
+
+enum ExotelNumberStatus {
+  PROVISIONING
+  ACTIVE
+  RELEASED
+  FAILED
+}
+
+enum BaileysSessionStatus {
+  CONNECTING
+  CONNECTED
+  DISCONNECTED
+  FAILED
+  QR_PENDING
+}
+
+enum AuditAction {
+  CLINIC_CREATED
+  CLINIC_PROVISIONED
+  CLINIC_SUSPENDED
+  CLINIC_REACTIVATED
+  SUBSCRIPTION_CREATED
+  SUBSCRIPTION_UPDATED
+  SUBSCRIPTION_CANCELLED
+  PAYMENT_SUCCEEDED
+  PAYMENT_FAILED
+  EXOTEL_PROVISIONED
+  BAILEYS_CONNECTED
+  BAILEYS_DISCONNECTED
+  SETTINGS_UPDATED
+  USER_INVITED
+  USER_REMOVED
+}
+
+// ============================================
+// MODELS
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  role          UserRole  @default(CLINIC_OWNER)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  clinics       ClinicMember[]
+  sessions      Session[]
+
+  @@index([email])
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  CLINIC_OWNER
+  CLINIC_ADMIN
+  RECEPTIONIST
+  DOCTOR
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Clinic {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  name            String
+  ownerEmail      String
+  status          ClinicStatus     @default(PROVISIONING)
+  timezone        String           @default("Asia/Kolkata")
+  trialEndsAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  // Relations
+  members         ClinicMember[]
+  subscription    Subscription?
+  exotelNumber    ExotelNumber?
+  baileysSession  BaileysSession?
+  provisioningLog ProvisioningLog?
+  settings        ClinicSettings?
+  auditLogs       AuditLog[]
+
+  @@index([ownerEmail])
+  @@index([status])
+  @@index([slug])
+}
+
+model ClinicMember {
+  id        String   @id @default(cuid())
+  clinicId  String
+  userId    String
+  role      UserRole @default(RECEPTIONIST)
+  createdAt DateTime @default(now())
+
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, userId])
+  @@index([clinicId])
+  @@index([userId])
+}
+
+model ClinicSettings {
+  id                String   @id @default(cuid())
+  clinicId          String   @unique
+  googleReviewUrl   String?
+  whatsappNumber    String?  // Display number for patients
+  voiceNumber       String?  // Exotel number for patients
+  clinicAddress     String?
+  clinicPhone       String?
+  clinicEmail       String?
+  workingHours      Json?    // {monday: {open: "09:00", close: "17:00", closed: false}, ...}
+  defaultFeePaise   Int      @default(50000) // 500 INR
+  currency          String   @default("INR")
+  language          String   @default("en")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  clinic            Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id                    String             @id @default(cuid())
+  clinicId              String             @unique
+  plan                  SubscriptionPlan   @default(STARTER)
+  status                SubscriptionStatus @default(TRIALING)
+  razorpaySubscriptionId String?
+  razorpayCustomerId    String?
+  currentPeriodStart    DateTime
+  currentPeriodEnd      DateTime
+  cancelAtPeriodEnd     Boolean            @default(false)
+  trialEndsAt           DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  clinic                Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  payments              Payment[]
+
+  @@index([razorpaySubscriptionId])
+  @@index([status])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  subscriptionId        String
+  razorpayPaymentId     String?       @unique
+  razorpayOrderId       String?
+  amountPaise           Int
+  currency              String        @default("INR")
+  status                PaymentStatus @default(PENDING)
+  description           String?
+  metadata              Json?
+  createdAt             DateTime      @default(now())
+
+  subscription          Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+  @@index([razorpayPaymentId])
+  @@index([status])
+}
+
+enum PaymentStatus {
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+model ExotelNumber {
+  id              String             @id @default(cuid())
+  clinicId        String             @unique
+  exotelSid       String             @unique
+  phoneNumber     String             // E.164 format
+  status          ExotelNumberStatus @default(PROVISIONING)
+  monthlyRentalPaise Int             @default(0)
+  provisionedAt   DateTime?
+  releasedAt      DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  clinic          Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([exotelSid])
+  @@index([status])
+}
+
+model BaileysSession {
+  id              String               @id @default(cuid())
+  clinicId        String               @unique
+  sessionId       String               // Internal session identifier
+  status          BaileysSessionStatus @default(QR_PENDING)
+  qrCode          String?              // Base64 encoded QR
+  qrExpiresAt     DateTime?
+  connectedAt     DateTime?
+  lastSeenAt      DateTime?
+  phoneNumber     String?              // WhatsApp number in E.164
+  businessName    String?
+  authData        Json?                // Encrypted session auth data
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  clinic          Clinic               @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([sessionId])
+}
+
+model ProvisioningLog {
+  id              String             @id @default(cuid())
+  clinicId        String             @unique
+  status          ProvisioningStatus @default(PENDING)
+  currentStep     String?
+  steps           Json               // Array of {step, status, timestamp, error?}
+  error           String?
+  startedAt       DateTime           @default(now())
+  completedAt     DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  clinic          Clinic             @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  clinicId  String
+  userId    String?
+  action    AuditAction
+  metadata  Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime    @default(now())
+
+  clinic    Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([clinicId, createdAt])
+  @@index([action])
+  @@index([userId])
+}
+
+// ============================================
+// PLAN LIMITS (enforced in application code)
+// ============================================
+/*
+STARTER (₹2,999/mo):
+- 1 doctor
+- 500 appointments/month
+- 1000 WhatsApp messages/month
+- Basic dashboard
+- Email support
+
+GROWTH (₹4,999/mo):
+- 3 doctors
+- 2000 appointments/month
+- 5000 WhatsApp messages/month
+- Waitlist + auto-backfill
+- Post-consult follow-ups + Google Reviews
+- Voice calling (100 min/month)
+- Analytics
+- Priority email support
+
+PRO (₹8,999/mo):
+- 5 doctors
+- Unlimited appointments
+- Unlimited WhatsApp messages
+- All features
+- Voice calling (500 min/month)
+- API access
+- White-label options
+- Phone + priority support
+- Dedicated success manager
+*/
