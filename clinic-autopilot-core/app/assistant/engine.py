@@ -30,7 +30,7 @@ from app.repo.escalations import (
 )
 from app.repo.reviews import get_post_consultation_by_appointment
 from app.channels.whatsapp import send_whatsapp_message
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 from app.core.middleware import require_clinic_id
 
 logger = logging.getLogger(__name__)

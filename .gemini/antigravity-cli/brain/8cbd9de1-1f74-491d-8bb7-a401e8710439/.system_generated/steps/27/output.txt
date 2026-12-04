@@ -1,0 +1,47 @@
+
+The command exited with code 0.
+Output:
+2026-09-09 14:13:46.638 [warning] [LM] No provider registered for vendor xai
+2026-09-09 14:13:46.639 [warning] [LM] No provider registered for vendor xai
+2026-09-09 14:13:46.639 [warning] [LM] No provider registered for vendor gemini
+2026-09-09 14:13:46.640 [warning] [LM] No provider registered for vendor gemini
+2026-09-09 14:13:46.640 [warning] [LM] No provider registered for vendor gemini
+2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openrouter
+2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openrouter
+2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openrouter
+2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openai
+2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openai
+2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openai
+2026-09-09 14:13:46.642 [warning] [LM] No provider registered for vendor ollama
+2026-09-09 14:13:46.642 [warning] [LM] No provider registered for vendor ollama
+--
+2026-09-09 14:15:32.678 [error] [ChatSessionsService] Failed to resolve sessions for provider copilot-cloud-agent net::ERR_CONNECTION_CLOSED
+2026-09-09 14:15:37.049 [error] [DefaultAccount] request: error TypeError: Failed to fetch https://api.github.com/copilot_internal/user
+2026-09-09 14:15:49.333 [warning] [LM] No provider registered for vendor anthropic
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor xai
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor gemini
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor openrouter
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor openai
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor ollama
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor customoai
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor customendpoint
+2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor azure
+2026-09-09 14:15:49.342 [warning] [LM] No provider registered for vendor anthropic
+2026-09-09 14:15:49.342 [warning] [LM] No provider registered for vendor xai
+2026-09-09 14:15:49.343 [warning] [LM] No provider registered for vendor gemini
+2026-09-09 14:15:49.343 [warning] [LM] No provider registered for vendor openrouter
+2026-09-09 14:15:49.343 [warning] [LM] No provider registered for vendor openai
+2026-09-09 14:15:49.343 [warning] [LM] No provider registered for vendor ollama
+2026-09-09 14:15:49.343 [warning] [LM] No provider registered for vendor customoai
+2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor customendpoint
+2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor azure
+2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor anthropic
+2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor xai
+2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor gemini
+2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor openrouter
+2026-09-09 14:15:49.345 [warning] [LM] No provider registered for vendor openai
+2026-09-09 14:15:49.345 [warning] [LM] No provider registered for vendor ollama
+2026-09-09 14:15:49.345 [warning] [LM] No provider registered for vendor customoai
+2026-09-09 14:15:49.345 [warning] [LM] No provider registered for vendor customendpoint
+2026-09-09 14:15:49.345 [warning] [LM] No provider registered for vendor azure
+

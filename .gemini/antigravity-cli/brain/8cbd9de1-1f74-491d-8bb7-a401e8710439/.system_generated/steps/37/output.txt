@@ -1,0 +1,37 @@
+The search for ""openrouter" "vscode" "github copilot" BYOK" returned the following summary:
+You can use **OpenRouter** with **VS Code** via the "Bring Your Own Key" (BYOK) feature. This allows you to bypass the standard GitHub Copilot subscription model and access hundreds of different LLMs directly within the VS Code environment[1][2][3].
+
+### How to Set Up OpenRouter in VS Code
+You can integrate OpenRouter directly into VS Code’s built-in chat and agent workflows[4][3]:
+
+1.  **Get Your API Key:** Go to [OpenRouter.ai](https://openrouter.ai), sign up, and create an API key[5][6].
+2.  **Access Model Management:**
+    *   Open VS Code.
+    *   Use the command palette (`Ctrl+Shift+P` or `Cmd+Shift+P`) and search for **"Chat: Manage Language Models"**[1][3].
+3.  **Add OpenRouter:**
+    *   In the Language Models editor, click **"Add Models"**[1][3].
+    *   Select **OpenRouter** from the list of providers[1][3].
+    *   Paste your OpenRouter API key when prompted[1][6].
+4.  **Select Your Model:** Once configured, the models available through your OpenRouter account will appear in the Chat model picker[4][1]. You can toggle the visibility of specific models to keep your list clean[1][7].
+
+### Key Benefits
+*   **No Subscription Required:** This feature works without a paid GitHub Copilot subscription[1][2][3].
+*   **Model Flexibility:** You can switch between models like Claude, GPT-4o, Gemini, DeepSeek, and many others, including free-tier models, all within the same interface[5][6][8].
+*   **Agent Support:** If you use extensions or VS Code’s built-in features that support agentic workflows (like the plan agent), they can utilize these custom models[6][3].
+*   **Native Integration:** Because this is a native VS Code feature, you do not necessarily need to install third-party "wrapper" extensions, though community extensions like *OpenRouter Agent* or *Roo Code* exist if you want additional autonomous agentic capabilities[1][9][8].
+
+### Important Notes
+*   **Scope:** BYOK configurations typically apply to **Chat and Agent features** rather than standard inline code completions (autocomplete)[3].
+*   **Provider Routing:** Some advanced users configure OpenRouter settings (such as forcing specific providers for routing) via their OpenRouter account dashboard to optimize for speed, context window size, or cost[10].
+
+Sources:
+[1] [rajeevpentyala.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_LrU21tq9koaH9GWg0VziKDyfvcfEnzihjdUp1flYaFQgv-WANjDL8A_tQcML4q10Ja9toU33uIhDU3_9TMDox9vf2ycxpnkDLoesZW5ucYi7hpy7js5Mw8lpRaZbkx9QSLk92L0hecIydNYLsgKtyybIbr6iGDuoDbYMnrjdgTjxZm8mPpz_AA==)
+[2] [visualstudio.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF6KZ0BnopJ-pzIkNXn_w5vAYvAZS-F9AuXF44V6ryW8GzpezxGYwcRMxHQQ__iX6NYzzv3n4i8rXsF2pN18Aklp5Ny9huK6_pbI7pINPLZ8Lh_jpcyQAcyan-1JVUoq-Og83WIsKXy5aPDdkzdgLNYkbMUjvdIVkEj6Dkg)
+[3] [syntackle.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHlzdOAVPzjl108bOBq2jj3ExSrCg3ci8VDrqIcJLM8p1T6P7h3gAWz1PSjnzrivD5vhNWQQ5XOBt0g_3w2ODgvKPelxgx3nM6baR9OLM-k15MB6g2hlU6yt3SKvU0BmZdQN3DWoyKnEFZnmUSqPFaePUthQg==)
+[4] [visualstudio.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDRBE7qaQAxM_2YasE2MQk9m8f1Q84H61jCcvGbUXylG5rJTFi0kItPW9QANJ6AdAVnzDv9iDmaJEYhs_AW3SyiazEFuHfXcf4tiOT3exjYf_M_vM5PCy3ZwYp0dXb10QjNpkwJTPxpS5IawrwVN4A)
+[5] [youtube.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHiDna5djjbTKZ_O2VvXXiCVy7ygILLSjhUxU892c_uZuKO1lHhz__ei0DaIYXYsDjEIF0fy52avhANUgcpce6VJ__nnUANOMs4Y2dnwm31gRcNyJaW9rS689JoybFDMmBy)
+[6] [visualbuild.me](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQM5QxR4dLoPH-vW0LgMGtlc3r2OxDqr2KQHCRxTYwihxUTS8F0s9yeBcbeEP_aaoIPAGHNtc8kE8rPGtFu5qtBFaX8nFo04PuWqz7VMAtwRg9iQVwWPOUs_qaQ41S1gugmEBQdzVvUlXhSI4=)
+[7] [visualstudio.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEt3tosHsGKc-LfUHOrjE_JoQztY5iSPAyTkdJ4aDfgshWgXPZmPnA5Z42w8IiiVqXj8IrKrEnouScpF8Ggi1d2RjmehXclTrnTQUWlbKRSxNJLZu6wivGeiBp9V_AVF9N4nuMxfz_l3hcMqNQ9dVAJCIBEVbHWmHUadtn-daGSXRs71S4IKViECEYb3tpaFA==)
+[8] [visualstudio.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGABi0MrgsNLrorTEUxDMbw13WOQ05N1M2O6v0rkK7Q96s01bc-PGz6JCvRw6ByI5ucSLIdFYcQu6-0gxEC0XPgC6KRKQ2n3Kscs39-cC7xAf7WR3f0ScpbssfslnikYWQr5RMxmNWp-GXrt-k3fjiSbSW3A-tL3fwGLgC0w6p5lXdqUIUZ)
+[9] [medium.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEY-bJAKIku9eftjG1ArtmRQ0v_u20ScJNB9TbkWMY9yc5NO9qgDMmTgcfbVFs2nMM7mDOSOhEhS64Mvvmcknx0JTUVrpFd61fG_3jT7Ds4FmygirMFaDFGJaYUXXfROr0wXlPzzx1bfMCnDnNeCTt-2QY6v24tu5pfMupBUduBNJOlO0jet7UL6fqDdLooSVxysbHkjppgeRM=)
+[10] [github.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE9egMPGASr-4Cm0zQVuM1v2ZwFCyyMYq8_Hs7W0lu_LEFrlgdXLE-8u0r_a-YYbhIvjUCcBE_Z-hCgYvmQLMSLhjpj03_BXL_MnH4jwZFOENNMn__bI_Wp2AX2b9vJWrcW8JNRyoAc)

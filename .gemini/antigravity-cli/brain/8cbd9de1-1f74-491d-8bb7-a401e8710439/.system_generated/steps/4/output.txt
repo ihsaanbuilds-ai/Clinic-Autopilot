@@ -1,0 +1,25 @@
+
+The command exited with code 0.
+Output:
+total 88
+drwxr-xr-x 13 ihsaan ihsaan  4096 Sep 10 09:47 .
+drwxr-xr-x  5 ihsaan ihsaan  4096 Aug 23 07:48 ..
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 annotations
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 bin
+drwxr-xr-x  5 ihsaan ihsaan  4096 Sep 10 09:47 brain
+drwxr-xr-x  3 ihsaan ihsaan  4096 Sep 10 09:44 builtin
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 cache
+lrwxrwxrwx  1 ihsaan ihsaan    27 Sep 10 09:47 cli.log -> log/cli-20260910_094718.log
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 conversations
+-rw-r--r--  1 ihsaan ihsaan 20480 Sep 10 09:45 conversation_summaries.db
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 crashes
+-rw-------  1 ihsaan ihsaan  2398 Sep 10 09:47 history.jsonl
+-rw-r--r--  1 ihsaan ihsaan    36 Aug 23 07:48 installation_id
+-rw-------  1 ihsaan ihsaan   518 Aug 23 07:48 jetski_state.pbtxt
+drwxr-xr-x  2 ihsaan ihsaan  4096 Aug 23 07:48 knowledge
+-rw-rw-r--  1 ihsaan ihsaan     0 Sep 10 09:44 last_check.timestamp
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 log
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:47 presence
+-rw-------  1 ihsaan ihsaan    52 Sep 10 09:44 settings.json
+drwxr-xr-x  2 ihsaan ihsaan  4096 Sep 10 09:44 updater
+

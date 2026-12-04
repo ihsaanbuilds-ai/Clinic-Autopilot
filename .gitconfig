@@ -1,0 +1,7 @@
+[user]
+	name = ihsaan.creates
+	email = ihsaan.builds@gmail.com
+[init]
+	defaultBranch = master
+[credential]
+	helper = store

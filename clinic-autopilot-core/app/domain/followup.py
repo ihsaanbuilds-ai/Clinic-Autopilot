@@ -8,7 +8,7 @@ from app.repo.reviews import (
     mark_followup_sent, record_feedback
 )
 from app.repo.escalations import log_feedback_escalation
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 from app.channels.whatsapp import send_whatsapp_message
 
 VALID_SCORES = {"1", "2", "3", "4", "5"}

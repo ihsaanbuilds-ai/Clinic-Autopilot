@@ -5,12 +5,12 @@ from datetime import datetime, date, timedelta
 from app.repo.waitlist import (
     get_waitlist_entry, offer_slot_to_waitlist, claim_waitlist_offer,
     expire_waitlist_offer, get_expired_offers, find_matching_waitlist,
-    set_waitlist_status, list_waiting_for_doctor_date
+    set_waitlist_status, list_waiting_for_doctor_date, add_to_waitlist
 )
 from app.repo.appointments import create_appointment, check_slot_available
 from app.repo.patients import get_patient_by_id
 from app.repo.doctors import get_doctor
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 
 async def promote_waitlist_for_slot(
     doctor_id: int,
@@ -176,3 +176,13 @@ async def cancel_waitlist(patient_phone: str, doctor_id: int = None, target_date
     if success:
         return f"✅ Waitlist entry WL #{entry.id} cancelled."
     return "Failed to cancel waitlist entry."
+
+# Re-export for convenience
+__all__ = [
+    "promote_waitlist_for_slot",
+    "process_waitlist_claim",
+    "process_waitlist_expiry",
+    "get_waitlist_position",
+    "cancel_waitlist",
+    "add_to_waitlist",  # Re-export from repo
+]

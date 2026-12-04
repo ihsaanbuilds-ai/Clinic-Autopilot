@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from app.repo.doctors import get_clinic_working_hours, is_doctor_on_leave, get_doctor
 from app.repo.appointments import check_slot_available, get_appointments_for_doctor_date
 from app.repo.settings import is_date_blocked
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 
 @dataclass
 class SlotOption:

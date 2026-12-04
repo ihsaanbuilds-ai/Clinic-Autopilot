@@ -1,0 +1,54 @@
+
+The command exited with code 0.
+Output:
+total 248
+drwxr-x--- 26 ihsaan ihsaan  4096 Sep  9 15:03 .
+drwxr-xr-x  3 root   root    4096 Aug 14 15:19 ..
+-rw-------  1 ihsaan ihsaan  5004 Sep  8 15:14 .bash_history
+-rw-r--r--  1 ihsaan ihsaan   220 Aug 14 15:19 .bash_logout
+-rw-r--r--  1 ihsaan ihsaan  3854 Aug 23 07:46 .bashrc
+drwx------ 23 ihsaan ihsaan  4096 Sep  9 14:21 .cache
+-rwxrwxr-x  1 ihsaan ihsaan 15968 Sep  2 14:21 classwork1
+-rw-rw-r--  1 ihsaan ihsaan   110 Sep  2 14:21 classwork1.c
+-rw-rw-r--  1 ihsaan ihsaan  1552 Sep  2 14:21 classwork1.o
+-rwxrwxr-x  1 ihsaan ihsaan 16216 Sep  9 14:54 classwork2
+-rw-rw-r--  1 ihsaan ihsaan  2162 Sep  9 14:50 classwork2.c
+-rw-rw-r--  1 ihsaan ihsaan  4288 Sep  9 14:54 classwork2.o
+-rw-rw-r--  1 ihsaan ihsaan  1858 Sep  9 15:03 classwork3.c
+drwxr-xr-x 25 ihsaan ihsaan  4096 Aug 30 21:07 .config
+drwx------  4 ihsaan ihsaan  4096 Sep  5 11:18 .copilot
+-rwxrwxr-x  1 ihsaan ihsaan 16064 Sep  2 14:49 cs2
+-rw-rw-r--  1 ihsaan ihsaan   266 Sep  2 14:49 cs2.c
+-rw-rw-r--  1 ihsaan ihsaan  2064 Sep  2 14:49 cs2.o
+-rwxrwxr-x  1 ihsaan ihsaan 16064 Sep  2 15:00 cs3
+-rw-rw-r--  1 ihsaan ihsaan   354 Sep  2 15:07 cs3.c
+-rw-rw-r--  1 ihsaan ihsaan  1936 Sep  2 15:00 cs3.o
+-rw-rw-r--  1 ihsaan ihsaan    82 Sep  2 15:07 cs4.c
+drwxr-xr-x  2 ihsaan ihsaan  4096 Aug 14 15:22 Desktop
+drwxr-xr-x  5 ihsaan ihsaan  4096 Sep  9 14:15 Documents
+drwxrwxr-x  3 ihsaan ihsaan  4096 Sep  5 10:07 .dotnet
+drwxr-xr-x  6 ihsaan ihsaan  4096 Sep 10 06:23 Downloads
+drwxr-xr-x  5 ihsaan ihsaan  4096 Aug 23 07:48 .gemini
+drwxrwxr-x  7 ihsaan ihsaan  4096 Aug 24 16:33 .git
+-rw-rw-r--  1 ihsaan ihsaan    94 Aug 24 12:33 .gitconfig
+drwx------  3 ihsaan ihsaan  4096 Sep 10 09:30 .gnupg
+-rw-r--r--  1 ihsaan ihsaan     5 Aug 14 15:19 .hidden
+drwxrwxr-x  3 ihsaan ihsaan  4096 Aug 22 13:09 ihsaan.creates
+-rw-r--r--  1 ihsaan ihsaan    87 Aug 14 15:19 .inputrc
+drwxrwxr-x  3 ihsaan ihsaan  4096 Sep  8 15:11 .java
+-rw-------  1 ihsaan ihsaan    20 Aug 24 12:26 .lesshst
+drwx------  5 ihsaan ihsaan  4096 Aug 23 07:46 .local
+drwxr-xr-x  2 ihsaan ihsaan  4096 Aug 14 15:22 Music
+drwxrwxr-x  5 ihsaan ihsaan  4096 Sep  3 23:03 .npm
+drwxr-xr-x  4 ihsaan ihsaan  4096 Aug 23 15:13 Pictures
+-rw-r--r--  1 ihsaan ihsaan   890 Aug 23 07:46 .profile
+drwxr-xr-x  2 ihsaan ihsaan  4096 Aug 14 15:22 Public
+drwx------  5 ihsaan ihsaan  4096 Aug 15 17:41 snap
+drwx------  2 ihsaan ihsaan  4096 Aug 14 15:26 .ssh
+-rw-r--r--  1 ihsaan ihsaan     0 Aug 14 15:33 .sudo_as_admin_successful
+drwxr-xr-x  2 ihsaan ihsaan  4096 Aug 14 15:22 Templates
+drwxr-xr-x  3 ihsaan ihsaan  4096 Aug 15 23:08 .var
+drwxr-xr-x  5 ihsaan ihsaan  4096 Aug 23 15:13 Videos
+drwxrwxr-x  4 ihsaan ihsaan  4096 Aug 14 16:06 .vscode
+drwxrwxr-x  3 ihsaan ihsaan  4096 Aug 14 16:06 .vscode-shared
+

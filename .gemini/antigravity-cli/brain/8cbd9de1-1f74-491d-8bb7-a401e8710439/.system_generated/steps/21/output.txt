@@ -1,0 +1,34 @@
+
+The command exited with code 0.
+Output:
+python3 myproducttemplate.py   --input contacts.csv   --output outreach_drafts.csv
+python
+import sys
+python3
+pip install -r requirements.txt
+streamlit run app.py
+sudo apt search java
+clear
+sudo apt install openjdk-21-jdk
+cd Downloads
+cd ~
+cd
+cd Downloads
+cd nand2tetris
+cd projects
+cd project
+cd Project
+cd tools
+ls
+ls -a
+ls -R
+ls
+cd nand2tetris
+ls
+cd tools
+ls
+./Ha*.sh
+chmod +x Har*.sh
+./Ha*.sh
+ls -la 
+

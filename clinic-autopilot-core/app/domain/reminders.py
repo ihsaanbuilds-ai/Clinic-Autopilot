@@ -6,7 +6,7 @@ from app.repo.appointments import (
     list_appointments_for_date, get_appointments_for_doctor_date
 )
 from app.repo.patients import get_patient_by_id
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 from app.channels.whatsapp import send_whatsapp_message
 
 async def dispatch_24h_reminders(clinic_id: str = None) -> Dict[str, int]:

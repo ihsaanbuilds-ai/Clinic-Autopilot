@@ -1,11 +1,14 @@
 """API routes for the clinic-core service."""
 from typing import List, Optional
 from datetime import date, datetime
-from fastapi import APIRouter, Depends, HTTPException, Request, Query
+from fastapi import APIRouter, Depends, HTTPException, Request, Query, Response
 from pydantic import BaseModel
+import logging
 
 from app.core.middleware import require_clinic_id, require_clinic_context
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
+
+logger = logging.getLogger(__name__)
 from app.repo.doctors import (
     list_doctors, get_doctor, create_doctor, update_doctor,
     get_doctor_hours, set_doctor_hours, add_doctor_leave, get_doctor_leaves,
@@ -44,7 +47,15 @@ from app.domain.waitlist import promote_waitlist_for_slot
 from app.domain.reminders import dispatch_24h_reminders, dispatch_2h_reminders
 from app.domain.followup import dispatch_followups
 from app.channels.whatsapp import send_whatsapp_message, handle_whatsapp_webhook
-from app.channels.voice import process_call, handle_exotel_voice_webhook
+from app.channels.voice import process_call
+from app.channels.exotel import (
+    handle_exotel_voice_webhook as handle_exotel_voice_webhook_v2,
+    handle_exotel_whatsapp_webhook,
+    get_unified_webhook_urls,
+    configure_exotel_number,
+    make_outbound_call,
+    send_exotel_whatsapp
+)
 
 router = APIRouter()
 
@@ -499,6 +510,146 @@ async def api_process_voice_call(
         data.get("text", ""),
         data.get("phone", ""),
         data.get("language_code", "en-IN")
+    )
+    return result
+
+# ============================================================
+# EXOTEL UNIFIED WEBHOOKS (Voice + WhatsApp on same number)
+# ============================================================
+
+@router.post("/exotel/voice/{clinic_id}/webhook")
+async def api_exotel_voice_webhook(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """
+    Exotel Voice Webhook - Handles incoming calls, DTMF, speech, recordings.
+    Expects form-encoded data from Exotel.
+    """
+    from fastapi import Response
+    result = await handle_exotel_voice_webhook_v2(request, clinic_id)
+    
+    if "exoml" in result:
+        return Response(
+            content=result["exoml"],
+            media_type=result.get("content_type", "application/xml")
+        )
+    return result
+
+
+@router.post("/exotel/voice/{clinic_id}/process")
+async def api_exotel_voice_process(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """
+    Exotel Voice Process - Handles DTMF and speech input after <Gather>.
+    Expects form-encoded data from Exotel.
+    """
+    from fastapi import Response
+    result = await handle_exotel_voice_webhook_v2(request, clinic_id)
+    
+    if "exoml" in result:
+        return Response(
+            content=result["exoml"],
+            media_type=result.get("content_type", "application/xml")
+        )
+    return result
+
+
+@router.post("/exotel/whatsapp/{clinic_id}/webhook")
+async def api_exotel_whatsapp_webhook(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """
+    Exotel WhatsApp Business API Webhook.
+    Expects JSON payload from Exotel.
+    """
+    result = await handle_exotel_whatsapp_webhook(request, clinic_id)
+    return result
+
+
+@router.post("/exotel/status/{clinic_id}")
+async def api_exotel_status_callback(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """
+    Exotel Call Status Callback.
+    Receives call status updates (ringing, answered, completed, failed).
+    """
+    form = await request.form()
+    data = dict(form)
+    
+    call_sid = data.get("CallSid", "")
+    status = data.get("CallStatus", "")
+    duration = data.get("Duration", "0")
+    
+    logger.info(f"Exotel status callback: {call_sid} - {status} ({duration}s)")
+    
+    # Log call status to database
+    # Could save to call_logs table
+    
+    return {"status": "received"}
+
+
+@router.get("/exotel/webhook-urls")
+async def api_exotel_webhook_urls(clinic_id: str = Depends(require_clinic_id)):
+    """Get webhook URLs for Exotel configuration."""
+    from app.core.middleware import get_current_clinic
+    config = get_current_clinic()
+    base_url = f"https://{config.clinic_slug}.yourdomain.com"  # Should be configurable
+    urls = get_unified_webhook_urls(clinic_id, base_url)
+    return {"webhook_urls": urls}
+
+
+@router.post("/exotel/configure")
+async def api_configure_exotel(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Configure Exotel number with webhooks (run during provisioning)."""
+    data = await request.json()
+    result = await configure_exotel_number(
+        clinic_id=clinic_id,
+        exotel_sid=data.get("exotel_sid"),
+        api_key=data.get("api_key"),
+        api_token=data.get("api_token"),
+        virtual_number=data.get("virtual_number")
+    )
+    return result
+
+
+@router.post("/exotel/outbound-call")
+async def api_exotel_outbound_call(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Make an outbound call via Exotel."""
+    data = await request.json()
+    result = await make_outbound_call(
+        clinic_id=clinic_id,
+        to_number=data.get("to_number"),
+        message=data.get("message"),
+        caller_id=data.get("caller_id")
+    )
+    return result
+
+
+@router.post("/exotel/whatsapp/send")
+async def api_exotel_whatsapp_send(
+    request: Request,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Send WhatsApp message via Exotel Business API."""
+    data = await request.json()
+    result = await send_exotel_whatsapp(
+        clinic_id=clinic_id,
+        to_number=data.get("to_number"),
+        message=data.get("message"),
+        template_name=data.get("template_name"),
+        template_params=data.get("template_params")
     )
     return result
 

@@ -1,0 +1,22 @@
+{
+  "conversations": {
+    "f184f125-1cf8-495f-9cda-b1bb039a478b": {
+      "summary": {
+        "ID": "f184f125-1cf8-495f-9cda-b1bb039a478b",
+        "Title": "",
+        "Preview": "Antigravity, today we are going to learn linux from scratch, what it is, why it is and how can i master linux and become independent in my own path, take me to a list of topics that i hvae to cover so that i dont have to look at the terminal commands or how it works ever again",
+        "NumSteps": 8,
+        "Loaded": true,
+        "UpdatedAt": "2026-08-23T02:28:10.244250338Z",
+        "WorkspaceURIs": [
+          "file:///home/ihsaan"
+        ],
+        "AppDataDir": "antigravity-cli",
+        "ProjectID": "default-cli-project",
+        "AgentName": ""
+      },
+      "is_internal": false,
+      "last_modified_time": "2026-08-23T07:58:40.246492294+05:30"
+    }
+  }
+}

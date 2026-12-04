@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Autopilot - WebRTC Voice Test</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 600px; margin: 0 auto; padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white; border-radius: 12px; padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+        }
+        h1 { color: #0ea5e9; margin-bottom: 8px; }
+        .subtitle { color: #64748b; margin-bottom: 24px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 24px; border: none; border-radius: 8px;
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary { background: #0ea5e9; color: white; }
+        .btn-primary:hover:not(:disabled) { background: #0284c7; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
+        .btn-success { background: #22c55e; color: white; }
+        .status {
+            padding: 12px 16px; border-radius: 8px; margin: 16px 0;
+            font-weight: 500;
+        }
+        .status.connecting { background: #fef3c7; color: #92400e; }
+        .status.connected { background: #dcfce7; color: #166534; }
+        .status.ended { background: #fef2f2; color: #991b1b; }
+        .transcript {
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            border-radius: 8px; padding: 16px; min-height: 100px;
+            font-family: 'Monaco', 'Menlo', monospace; font-size: 14px;
+            white-space: pre-wrap; max-height: 300px; overflow-y: auto;
+        }
+        .transcript .user { color: #0ea5e9; font-weight: 600; }
+        .transcript .assistant { color: #22c55e; font-weight: 600; }
+        .transcript .system { color: #64748b; font-size: 12px; }
+        .config { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .config input { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+        .config label { display: block; font-size: 12px; color: #64748b; margin-bottom: 4px; }
+        .volume-meter {
+            height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin: 8px 0;
+        }
+        .volume-meter .level {
+            height: 100%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+            width: 0%; transition: width 0.1s;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎙️ Clinic Autopilot Voice Test</h1>
+        <p class="subtitle">Test WebRTC voice calls with Sarvam TTS + AI Assistant</p>
+        
+        <div class="config">
+            <div>
+                <label>Clinic ID</label>
+                <input type="text" id="clinicId" value="test-clinic" placeholder="test-clinic">
+            </div>
+            <div>
+                <label>Your ID</label>
+                <input type="text" id="callerId" value="patient_001" placeholder="patient_001">
+            </div>
+        </div>
+        
+        <div>
+            <button class="btn btn-primary" id="btnCall" onclick="startCall()">
+                <span id="callIcon">📞</span> Start Call
+            </button>
+            <button class="btn btn-danger" id="btnHangup" onclick="hangup()" disabled>
+                <span>📴</span> Hang Up
+            </button>
+        </div>
+        
+        <div id="status" class="status hidden">Connecting...</div>
+        
+        <div class="volume-meter">
+            <div class="level" id="volumeLevel"></div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>📝 Conversation Transcript</h3>
+        <div class="transcript" id="transcript"></div>
+    </div>
+    
+    <div class="card">
+        <h3>⚙️ Settings</h3>
+        <label>
+            <input type="checkbox" id="useSTT" checked> Use Browser Speech Recognition (STT)
+        </label>
+        <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
+            Uses browser's built-in Web Speech API. Works best in Chrome/Edge.
+        </p>
+    </div>
+
+    <script>
+        // Configuration
+        const SIGNALING_URL = (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/api/webrtc/signaling';
+        const ICE_SERVERS_URL = (location.protocol === 'https:' ? 'https:' : 'http:') + '//' + location.host + '/api/webrtc/ice-servers';
+        
+        // State
+        let pc = null;
+        let ws = null;
+        let localStream = null;
+        let sessionId = null;
+        let recognition = null;
+        let isCallActive = false;
+        let audioContext = null;
+        let analyser = null;
+        let volumeAnimationId = null;
+        
+        // UI Elements
+        const btnCall = document.getElementById('btnCall');
+        const btnHangup = document.getElementById('btnHangup');
+        const statusEl = document.getElementById('status');
+        const transcriptEl = document.getElementById('transcript');
+        const volumeLevel = document.getElementById('volumeLevel');
+        const clinicIdInput = document.getElementById('clinicId');
+        const callerIdInput = document.getElementById('callerId');
+        const useSTT = document.getElementById('useSTT');
+        
+        // Initialize Speech Recognition
+        function initSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                console.warn('Speech Recognition not supported');
+                useSTT.checked = false;
+                useSTT.disabled = true;
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-IN';
+            
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                
+                if (finalTranscript) {
+                    addTranscript('You', finalTranscript, 'user');
+                    sendTranscript(finalTranscript);
+                }
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+            };
+        }
+        
+        // Volume meter
+        function startVolumeMeter(stream) {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            const source = audioContext.createMediaStreamSource(stream);
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            source.connect(analyser);
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            function updateVolume() {
+                if (!isCallActive) return;
+                
+                analyser.getByteFrequencyData(dataArray);
+                let sum = 0;
+                for (let i = 0; i < bufferLength; i++) {
+                    sum += dataArray[i];
+                }
+                const avg = sum / bufferLength;
+                const volume = Math.min(100, (avg / 128) * 100);
+                volumeLevel.style.width = volume + '%';
+                
+                volumeAnimationId = requestAnimationFrame(updateVolume);
+            }
+            updateVolume();
+        }
+        
+        function stopVolumeMeter() {
+            if (volumeAnimationId) {
+                cancelAnimationFrame(volumeAnimationId);
+                volumeAnimationId = null;
+            }
+            volumeLevel.style.width = '0%';
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+        }
+        
+        // Transcript handling
+        function addTranscript(sender, text, type = 'system') {
+            const div = document.createElement('div');
+            div.className = type;
+            const time = new Date().toLocaleTimeString();
+            if (type === 'system') {
+                div.innerHTML = `<span class="system">[${time}] ${text}</span>`;
+            } else {
+                div.innerHTML = `<span class="system">[${time}]</span> <span class="${type}">${sender}:</span> ${text}`;
+            }
+            transcriptEl.appendChild(div);
+            transcriptEl.scrollTop = transcriptEl.scrollHeight;
+        }
+        
+        function sendTranscript(text) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({
+                    type: 'transcript',
+                    session_id: sessionId,
+                    text: text
+                }));
+            }
+        }
+        
+        // WebRTC Setup
+        async function getIceServers() {
+            try {
+                const resp = await fetch(ICE_SERVERS_URL);
+                const data = await resp.json();
+                return data.iceServers;
+            } catch (e) {
+                console.warn('Failed to fetch ICE servers, using defaults');
+                return [{ urls: 'stun:stun.l.google.com:19302' }];
+            }
+        }
+        
+        async function startCall() {
+            const clinicId = clinicIdInput.value.trim();
+            const callerId = callerIdInput.value.trim();
+            
+            if (!clinicId || !callerId) {
+                alert('Please enter Clinic ID and Caller ID');
+                return;
+            }
+            
+            btnCall.disabled = true;
+            btnCall.innerHTML = '<span>⏳</span> Connecting...';
+            statusEl.textContent = 'Connecting...';
+            statusEl.className = 'status connecting';
+            statusEl.classList.remove('hidden');
+            
+            try {
+                // Get ICE servers
+                const iceServers = await getIceServers();
+                
+                // Create peer connection
+                pc = new RTCPeerConnection({ iceServers });
+                
+                // Get user media
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+                
+                // Add audio track
+                localStream.getAudioTracks().forEach(track => pc.addTrack(track, localStream));
+                
+                // Start volume meter
+                startVolumeMeter(localStream);
+                
+                // ICE candidate handling
+                pc.onicecandidate = (event) => {
+                    if (event.candidate) {
+                        ws.send(JSON.stringify({
+                            type: 'ice-candidate',
+                            session_id: sessionId,
+                            candidate: event.candidate.toJSON()
+                        }));
+                    }
+                };
+                
+                // Handle incoming audio
+                pc.ontrack = (event) => {
+                    const remoteAudio = new Audio();
+                    remoteAudio.srcObject = event.streams[0];
+                    remoteAudio.autoplay = true;
+                    remoteAudio.play().catch(e => console.warn('Autoplay blocked:', e));
+                };
+                
+                // Connection state
+                pc.onconnectionstatechange = () => {
+                    console.log('Connection state:', pc.connectionState);
+                    if (pc.connectionState === 'connected') {
+                        statusEl.textContent = 'Connected - Speak naturally';
+                        statusEl.className = 'status connected';
+                        btnHangup.disabled = false;
+                        isCallActive = true;
+                        
+                        if (useSTT.checked && recognition) {
+                            recognition.start();
+                        }
+                    } else if (pc.connectionState === 'disconnected' || 
+                               pc.connectionState === 'failed' ||
+                               pc.connectionState === 'closed') {
+                        endCall();
+                    }
+                };
+                
+                // WebSocket signaling
+                ws = new WebSocket(`${SIGNALING_URL}?clinic_id=${encodeURIComponent(clinicId)}`);
+                
+                ws.onopen = async () => {
+                    console.log('WebSocket connected');
+                    
+                    // Create offer
+                    const offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    
+                    sessionId = `web_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                    
+                    ws.send(JSON.stringify({
+                        type: 'offer',
+                        session_id: sessionId,
+                        sdp: pc.localDescription.sdp,
+                        type: pc.localDescription.type,
+                        clinic_id: clinicId,
+                        caller_id: callerId
+                    }));
+                };
+                
+                ws.onmessage = async (event) => {
+                    const data = JSON.parse(event.data);
+                    
+                    switch (data.type) {
+                        case 'answer':
+                            await pc.setRemoteDescription(new RTCSessionDescription({
+                                sdp: data.sdp,
+                                type: data.type
+                            }));
+                            break;
+                            
+                        case 'error':
+                            console.error('Server error:', data.message);
+                            addTranscript('System', `Error: ${data.message}`, 'system');
+                            break;
+                    }
+                };
+                
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    addTranscript('System', 'Connection error', 'system');
+                };
+                
+                ws.onclose = () => {
+                    console.log('WebSocket closed');
+                    if (isCallActive) endCall();
+                };
+                
+            } catch (error) {
+                console.error('Call failed:', error);
+                addTranscript('System', `Call failed: ${error.message}`, 'system');
+                btnCall.disabled = false;
+                btnCall.innerHTML = '<span>📞</span> Start Call';
+                statusEl.classList.add('hidden');
+            }
+        }
+        
+        function hangup() {
+            if (ws) {
+                ws.send(JSON.stringify({ type: 'hangup', session_id: sessionId }));
+                ws.close();
+            }
+            endCall();
+        }
+        
+        function endCall() {
+            isCallActive = false;
+            
+            if (recognition) {
+                recognition.stop();
+            }
+            
+            if (pc) {
+                pc.close();
+                pc = null;
+            }
+            
+            if (localStream) {
+                localStream.getTracks().forEach(t => t.stop());
+                localStream = null;
+            }
+            
+            stopVolumeMeter();
+            
+            btnCall.disabled = false;
+            btnCall.innerHTML = '<span>📞</span> Start Call';
+            btnHangup.disabled = true;
+            statusEl.textContent = 'Call ended';
+            statusEl.className = 'status ended';
+            
+            addTranscript('System', 'Call ended', 'system');
+        }
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initSpeechRecognition();
+            
+            // Check HTTPS requirement for getUserMedia
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                alert('⚠️ This demo requires HTTPS for microphone access. Use localhost or deploy with SSL.');
+                btnCall.disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -73,6 +73,13 @@ class DoctorLeave:
     created_at: datetime = field(default_factory=datetime.utcnow)
 
 @dataclass
+class WorkingHours:
+    """Clinic working hours for a day."""
+    open: time
+    close: time
+    closed: bool = False
+
+@dataclass
 class Patient:
     id: int
     phone: str

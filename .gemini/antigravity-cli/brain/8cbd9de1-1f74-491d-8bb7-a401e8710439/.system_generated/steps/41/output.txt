@@ -1,0 +1,11 @@
+
+The command exited with code 0.
+Output:
+total 24
+drwxr-xr-x 2 ihsaan ihsaan 4096 Sep 10 09:44 .
+drwxr-xr-x 3 ihsaan ihsaan 4096 Sep 10 09:44 ..
+-rw-r--r-- 1 ihsaan ihsaan 3852 Sep 10 09:44 app.md
+-rw-r--r-- 1 ihsaan ihsaan 1686 Sep 10 09:44 cli.md
+-rw-r--r-- 1 ihsaan ihsaan 3399 Sep 10 09:44 ide.md
+-rw-r--r-- 1 ihsaan ihsaan 3130 Sep 10 09:44 sdk.md
+

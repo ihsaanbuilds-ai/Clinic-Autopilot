@@ -1,0 +1,13 @@
+
+The command exited with code 0.
+Output:
+<truncated 4 lines>
+/home/ihsaan/.config/Code/logs/20260906T191507/window1/exthost/GitHub.copilot-chat/GitHub Copilot Chat.log:2026-09-06 19:15:12.473 [info] BYOK: registered 9 provider(s): ollama, anthropic, gemini, xai, openai, openrouter, azure, customoai, customendpoint
+/home/ihsaan/.config/Code/logs/20260909T141234/window1/renderer.log:2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openrouter
+/home/ihsaan/.config/Code/logs/20260909T141234/window1/renderer.log:2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openrouter
+/home/ihsaan/.config/Code/logs/20260909T141234/window1/renderer.log:2026-09-09 14:13:46.641 [warning] [LM] No provider registered for vendor openrouter
+/home/ihsaan/.config/Code/logs/20260909T141234/window1/renderer.log:2026-09-09 14:15:49.334 [warning] [LM] No provider registered for vendor openrouter
+/home/ihsaan/.config/Code/logs/20260909T141234/window1/renderer.log:2026-09-09 14:15:49.343 [warning] [LM] No provider registered for vendor openrouter
+/home/ihsaan/.config/Code/logs/20260909T141234/window1/renderer.log:2026-09-09 14:15:49.344 [warning] [LM] No provider registered for vendor openrouter
+/home/ihsaan/.config/Code/logs/20260905T100450/window1/exthost/GitHub.copilot-chat/GitHub Copilot Chat.log:2026-09-05 11:18:00.190 [info] BYOK: registered 9 provider(s): ollama, anthropic, gemini, xai, openai, openrouter, azure, customoai, customendpoint
+

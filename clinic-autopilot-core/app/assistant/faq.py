@@ -1,5 +1,5 @@
 """FAQ responses for common clinic queries."""
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 from app.repo.settings import get_setting
 
 async def hours_reply(clinic_id: str = None) -> str:

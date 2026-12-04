@@ -1,0 +1,101 @@
+
+The command exited with code 0.
+Output:
+/home/ihsaan/Documents
+/home/ihsaan/Documents/(MAOM) 21-Day Reflective Journal ( UG- 22AVP103) (1) Final.docx
+/home/ihsaan/Documents/C Programming and problem solving Assignements
+/home/ihsaan/Documents/C Programming and problem solving Assignements/L2P1.c
+/home/ihsaan/Documents/Classwork.c
+/home/ihsaan/Documents/resume.txt
+/home/ihsaan/Documents/HELLO.C
+/home/ihsaan/Documents/mypractice
+/home/ihsaan/Documents/mypractice/contents.txt
+/home/ihsaan/Documents/Problems of VappaSCM.txt
+/home/ihsaan/Documents/PythonFiles
+/home/ihsaan/Documents/PythonFiles/settingup.py
+/home/ihsaan/Documents/PythonFiles/Untitled-1.py
+/home/ihsaan/Documents/PythonFiles/myproducttemplate.py
+/home/ihsaan/Documents/PythonFiles/lead_cleaner
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/DELIVERY.md
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/verify.py
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/cleaner_stdlib.py
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/demo.py
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/README.md
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/messy_leads_test.csv
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/PROJECT_GUIDE.md
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/generate_test_data.py
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/output
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/cleaner.py
+/home/ihsaan/Documents/PythonFiles/lead_cleaner/requirements.txt
+/home/ihsaan/Documents/PythonFiles/refinedproduct.py
+/home/ihsaan/ihsaan.creates
+/home/ihsaan/ihsaan.creates/ihsaan.creates
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Pasted image 20260906133333.png
+/home/ihsaan/ihsaan.creates/ihsaan.creates/MHTCET Prep and Guide.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Rihlaat Illah Alnajah
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Rihlaat Illah Alnajah/Purpose.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Rihlaat Illah Alnajah/Goals.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Project Eon
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Project Eon/Eon Overview.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Document Intelligence.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Saas Ops.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/AI Core.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/AI Agents and their Building.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Frontend Engineering.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Data Engineering.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Infrastructure.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Backend Engineering.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Domain - Manufacturing, Finance, Cybersecurity, Supply Chain.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Python - For Saas and agents.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI Courses/Priority Order of what to learn.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 4.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 5.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 4.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 8.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 1.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 7.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 2 2.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Project Aethel.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 2.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Computational Physics.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 6.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 3.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 7.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Welcome.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 2.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 8.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Untitled 5.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 3.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Day 6.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Technical Communication.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.trash/Project Eon.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI and Startup
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI and Startup/AI Research.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI and Startup/AI Business Potential.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/AI and Startup/Business Ideas.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Ennodi Promise
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Ennodi Promise/This is Me.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Journal
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Journal/Day 1.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Journal/Documentation of Life.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Project Aethel
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Project Aethel/Aethel Overview.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Project Aethel/Blueprint of building LDE.md
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Recording from 2026-08-23 22-37-47.974623.webm
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.obsidian
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.obsidian/app.json
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.obsidian/appearance.json
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.obsidian/workspace.json
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.obsidian/core-plugins.json
+/home/ihsaan/ihsaan.creates/ihsaan.creates/.obsidian/graph.json
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1/Computational Physics
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1/C Programming and Problem Solving
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1/Discrete Mathematics
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1/Mathematics for Computing
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1/Techinical Communication
+/home/ihsaan/ihsaan.creates/ihsaan.creates/Semester 1/Elements of Computing Systems
+

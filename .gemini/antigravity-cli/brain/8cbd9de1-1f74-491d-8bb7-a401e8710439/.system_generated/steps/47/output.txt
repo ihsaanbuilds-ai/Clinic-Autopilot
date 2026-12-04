@@ -1,0 +1,10 @@
+
+The command exited with code 0.
+Output:
+total 16672
+drwxr-xr-x  2 ihsaan ihsaan     4096 Sep 10 09:47 .
+drwxr-xr-x 13 ihsaan ihsaan     4096 Sep 10 09:47 ..
+-rwxr-xr-x  1 ihsaan ihsaan       59 Sep 10 09:51 agentapi
+-rwxr-xr-x  1 ihsaan ihsaan 17056035 Sep 10 09:44 webm_encoder
+/home/ihsaan/.local/bin/agy
+

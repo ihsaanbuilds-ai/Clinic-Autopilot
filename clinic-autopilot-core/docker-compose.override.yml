@@ -1,0 +1,66 @@
+# Local Development Override for Exotel Testing
+# Run: docker-compose -f docker-compose.yml -f docker-compose.override.yml up
+
+version: '3.8'
+
+services:
+  clinic-core:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clinic-autopilot-core-dev
+    environment:
+      - CLINIC_ID=test-clinic
+      - CONTROL_PLANE_DATABASE_URL=postgresql://postgres:postgres@control-db:5432/clinic_autopilot_control?schema=public
+      - REDIS_URL=redis://redis:6379
+      - SARVAM_API_KEY=${SARVAM_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LOG_LEVEL=DEBUG
+      - PYTHONPATH=/app
+    env_file:
+      - .env.example
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    depends_on:
+      control-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: python -m app.main
+    stdin_open: true
+    tty: true
+
+  # Ngrok tunnel for Exotel webhooks
+  # Run: docker-compose -f docker-compose.yml -f docker-compose.override.yml up ngrok
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: clinic-autopilot-ngrok
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    command: http clinic-core:8000
+    ports:
+      - "4040:4040"  # Ngrok web interface
+    depends_on:
+      - clinic-core
+    profiles:
+      - tunnel
+
+  # Alternative: Cloudflare Tunnel (if you prefer)
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   command: tunnel run --url http://clinic-core:8000
+  #   depends_on:
+  #     - clinic-core
+  #   profiles:
+  #     - tunnel
+
+# Usage:
+# 1. Start core services: docker-compose -f docker-compose.yml -f docker-compose.override.yml up -d control-db redis
+# 2. Run migrations: docker-compose -f docker-compose.yml -f docker-compose.override.yml run --rm clinic-core python -m alembic upgrade head
+# 3. Start core: docker-compose -f docker-compose.yml -f docker-compose.override.yml up clinic-core
+# 4. In another terminal, start ngrok: docker-compose -f docker-compose.yml -f docker-compose.override.yml --profile tunnel up ngrok
+# 5. Get ngrok URL from http://localhost:4040 (or ngrok logs)
+# 6. Configure Exotel webhooks with ngrok URL

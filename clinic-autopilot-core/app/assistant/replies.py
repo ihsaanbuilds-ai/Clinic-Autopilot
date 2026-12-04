@@ -1,6 +1,6 @@
 """Pre-formatted WhatsApp message templates for consistent communication."""
 from app.domain.models import SlotOption
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 from datetime import datetime
 
 def greeting() -> str:

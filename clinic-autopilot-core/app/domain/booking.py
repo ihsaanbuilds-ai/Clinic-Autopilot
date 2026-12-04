@@ -11,7 +11,7 @@ from app.repo.appointments import (
 from app.repo.waitlist import add_to_waitlist
 from app.repo.settings import is_date_blocked
 from app.domain.slots import parse_time_input, minutes_to_time
-from app.core.config import get_current_clinic
+from app.core.middleware import get_current_clinic
 
 @dataclass
 class BookingResult:

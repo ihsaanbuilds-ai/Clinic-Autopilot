@@ -1,0 +1,29 @@
+The search for ""antigravity.google" "openrouter" OR "custom model" OR "api key"" returned the following summary:
+Google Antigravity is an agentic coding IDE and platform developed by Google[1][2]. Regarding your query about **OpenRouter**, **custom models**, and **API keys**, here is the current status of these features:
+
+### Integration with OpenRouter & Custom Models
+*   **Official Support:** Google Antigravity is primarily designed to work with Google’s own models (such as Gemini 3.1 Pro and Gemini 3 Flash)[1][2]. Official documentation generally indicates that there is **no native, first-party support** for "bring-your-own-key" or third-party endpoints like OpenRouter in the standard GUI[3].
+*   **Workarounds & Proxies:** Because native support is limited, many users rely on third-party tools to bridge this gap:
+    *   **9Router:** This tool acts as a local reverse proxy that can aggregate different AI providers, including OpenRouter and Gemini, and present them as a single OpenAI-compatible endpoint[4].
+    *   **TLS Proxies:** Some developers have built custom TLS proxies to intercept the IDE's API calls and translate them into formats compatible with OpenRouter or other OpenAI-compatible services[1].
+    *   **CLI Configuration:** If you are using the **Antigravity CLI** (`agy`), you can sometimes configure custom endpoints by editing the `~/.config/antigravity/config.toml` file, where you can specify a `base_url` and model identifier[5]. 
+    *   **Platform Restrictions:** Note that some community reports suggest custom model options may be restricted or hidden depending on your operating system (e.g., more flexibility on Linux/Cloudtop environments vs. macOS/Windows)[6].
+
+### Using API Keys
+*   **Gemini API Keys:** While the platform is often used with OAuth via a Google account[7][6], you can use a Gemini API key with the SDK or CLI in certain configurations[8][9].
+*   **Third-Party Keys:** Antigravity does not typically offer a simple "plug-and-play" field in the settings menu to paste an OpenRouter or OpenAI API key[3]. If you need to use these models, you are generally required to use the proxy methods mentioned above to route your requests through an OpenAI-compatible interface that the IDE can recognize[1][4].
+
+**Summary Recommendation:** If you are determined to use OpenRouter or other custom models within Antigravity, the most reliable path currently involves using a middleware tool like **9Router** or a custom configuration of the **Antigravity CLI**[10][4][5]. Always check the latest [official documentation](https://antigravity.google/docs) for any recent updates to these policies[11].
+
+Sources:
+[1] [google.dev](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEpes7BLpaqHdKGHN1ps1mYpo5KniWemswnkpHJPBxGgO1G1WIgLVJzrgp00NDnk_wSx9Swe02ha01zEJvZtSmUoALP4xrtR-PosehGUAgPk16eRuhEPYK4-6ZgMapwq5FPRU0J-BMUDpT0OQRaXbP_NrdG6UOGBaScPMvMU1ru4slpt0Lt_AZlYJ15hgKk0sbLCnng0E9ziZOboQuej2IcOdnd)
+[2] [wikipedia.org](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGCRS8lyPibRWezlst7j2MSmSwfyTjJmUxu8QNJCh49REO4VDxsJ7jc-0gbLjsR5CNMxHl-FBgAL6eK-Goy7FWSgDhQOsjqpTk3KYtiNYI3-AZB0u-r712XsBCZXjm7IW2wlE8NVe8=)
+[3] [google.dev](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFygefOyIvDr2nDlv5yjRGSXqGWPF_D_CMbocve2TsuzNjmoj-J6dMSpC2Qt1YIa93aMIcX5800SXTmo71Wasrz5pHefz8RCLAqn1DpGLhMzqB1q3Kw_eyQpgRBfM7YzOHvioYBbKnyxasDGAnkc5Wqm2qGkFQoDwtEmC11WoZ28vBcKpgH)
+[4] [medium.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSg2dCUsAMDcay7gdLWz_4V_f0EB0D495twGpodPHPcGl59UGCn8lUwrMhs-07wxTNtiu4dOcY5ZqsbwAu1wtXiCzJYSPnU-XRAgsGCiV6xy2nsqqy4nJyxuYXHYqYpMNVFj87wTHl-nNK8gKAGX1Ay68OX1PdXGvrbQoqNPyWUzyYe6BxXaUv3M_Ja_RAxSppl9MzxQ6i3JRfbbpdPnosLEtvPA5a0k2OcyChCdbfv6sa)
+[5] [dev.to](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGU2bVVK5IWaLl_Ut-oWTU3gRJ3qzkS32ksszdIBMLHBVJ3QoaHfdC-1HBhAx2Ran06Kieki33PLYjMrZk9Zsz4BM_t7xcMULrV5m3gUzy_ey_je04PUpEy1cMnd9unvJ9exs9EWp7C78N0ZihMj-biss8IrmJN2ziqUxWB4l917mvWrKxFMWu1JA2gajn6RgdXtraC4zK_KQ==)
+[6] [ayyaztech.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFPBxAnr_HvPeNhsoIvy_vC6cqYloHnPUaP5HeOKPcawYKE1jXnKHDl8ww6VmqWPUFozdJAcJ0b7oxgUTjlgPIsHKBEH8LaqFsaO0W-4UFvovt2bqMRPqTfBbthBiWyW0hG-k_l1AdvoNYy5YOOn4zPnGoaPrHOHxosAYOPSO51erR4LuPy)
+[7] [github.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFTi5RdneVXqm4apeHRTpauPPMlX5cEEHj6l4NzmhLl7LoMZRcVgGd_uJXzKXm2c1qfao_RHjAZaHH2sTD-ZDcYUyKsDxCNcRd6tK_EMJgUSoDA0Eu-nImx-I9TP7V2K2V8dbp0F0KKa3u-Bd64ug==)
+[8] [antigravity.google](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFEmS2nM-1fPwilIsIyCLNKDBDDBKHzb7UzBwGMvlhvjgTH_rn0qMmirG4ejcN_G1rDe0mYQY4BOMdbUmkwHUpwogpvl2uOrwzb0XHoNaNWva6Bvq9GFM3xWdL8Aqvu7ecGh8g=)
+[9] [antigravity.google](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHZgJy61mFp9M_TNzlha4zg8UzpmUwAawAUECLpzGQ1TRdYcuZJ6KO9LNwcW_Nz6I0-enymkaRxlCYt8RSiiRq3ushpRreGRXlcqnKVJNqJQumwhFdOOKLyagO8IbN6JOkAaA==)
+[10] [youtube.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYzXFSSGqpvAmA7-lJu-5mKgm-oNq8vKbtOmFRQyLwxNqnF5hvqBrIh9n3cthGnkKwnTGkbo_k0dNJ7lgnVOFJmbY9LOuzkEnYogW1rk0OaoTy1_ub4kNeOi3MX0nM8-f6)
+[11] [google.com](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEp0-sJFMmd0vd1obfIZ50twwQGCQodFz0yt5R2iLxeYY4PLCvlikSZTWkJDwysflfI1NkFw-LxIlOi7dejhm2WRh7rg-P8KD_-0fMI4nYWqmC05GFIIPshobXyB30zTYPZHPyPLgc0QOx5cr6XVUVGzzVI2KN0Tg1gQPqDOKA1)

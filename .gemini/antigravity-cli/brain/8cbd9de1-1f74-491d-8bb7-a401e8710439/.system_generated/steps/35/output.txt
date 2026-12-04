@@ -1,0 +1,9 @@
+{"File":"/home/ihsaan/.gemini/antigravity-cli/brain/8cbd9de1-1f74-491d-8bb7-a401e8710439/.system_generated/logs/chunks/transcript/00000000.jsonl"}
+{"File":"/home/ihsaan/.gemini/antigravity-cli/brain/8cbd9de1-1f74-491d-8bb7-a401e8710439/.system_generated/logs/chunks/transcript_full/00000000.jsonl"}
+{"File":"/home/ihsaan/.gemini/antigravity-cli/brain/8cbd9de1-1f74-491d-8bb7-a401e8710439/.system_generated/logs/transcript.jsonl"}
+{"File":"/home/ihsaan/.gemini/antigravity-cli/brain/8cbd9de1-1f74-491d-8bb7-a401e8710439/.system_generated/logs/transcript_full.jsonl"}
+{"File":"/home/ihsaan/.gemini/antigravity-cli/conversations/8cbd9de1-1f74-491d-8bb7-a401e8710439.db-wal"}
+{"File":"/home/ihsaan/.var/app/com.google.Chrome/config/google-chrome/Default/Service Worker/CacheStorage/d324cea85344c240641e02ac75d9ff5b961ca213/004344a8-8a01-4292-81f6-099865218740/36cda63606305fb1_0"}
+{"File":"/home/ihsaan/.var/app/com.google.Chrome/config/google-chrome/Default/Service Worker/CacheStorage/d324cea85344c240641e02ac75d9ff5b961ca213/004344a8-8a01-4292-81f6-099865218740/4b47ebaf9f25f273_0"}
+{"File":"/home/ihsaan/.var/app/com.google.Chrome/config/google-chrome/Default/Service Worker/CacheStorage/d324cea85344c240641e02ac75d9ff5b961ca213/004344a8-8a01-4292-81f6-099865218740/c0a949d06a22e354_0"}
+{"File":"/home/ihsaan/.var/app/com.google.Chrome/config/google-chrome/Default/Service Worker/CacheStorage/d324cea85344c240641e02ac75d9ff5b961ca213/004344a8-8a01-4292-81f6-099865218740/d4e7f220105b8e40_0"}

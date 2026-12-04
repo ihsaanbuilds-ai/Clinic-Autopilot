@@ -8,14 +8,15 @@ import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from zoneinfo import ZoneInfo
 
 from app.core.database import init_db_manager, shutdown_db_manager, get_db_manager
 from app.core.middleware import ClinicContextMiddleware
-from app.core.config import get_current_clinic, require_clinic_id
+from app.core.middleware import get_current_clinic, require_clinic_id
 
 # Configure logging
 logging.basicConfig(
@@ -26,6 +27,10 @@ logger = logging.getLogger(__name__)
 
 # Import API routes
 from app.api.routes import router as api_router
+
+# Import WebRTC voice
+from app.channels.webrtc_voice import voice_handler
+from aiortc import RTCSessionDescription
 
 # Scheduler instance
 scheduler = AsyncIOScheduler()
@@ -212,6 +217,119 @@ app.add_middleware(
 
 # Include API routes
 app.include_router(api_router, prefix="/api")
+
+# Include WebRTC voice routes (from aiohttp app)
+# Mount WebRTC test page
+@app.get("/webrtc-test", response_class=HTMLResponse)
+async def webrtc_test_page():
+    """Serve WebRTC voice test page."""
+    with open("app/templates/webrtc_test.html", "r") as f:
+        return HTMLResponse(content=f.read())
+
+# WebRTC API endpoints
+@app.post("/api/webrtc/start-call")
+async def webrtc_start_call(request: Request, clinic_id: str = Depends(require_clinic_id)):
+    """Initiate an outbound WebRTC call."""
+    data = await request.json()
+    session = await voice_handler.create_session(clinic_id, data.get("caller_id", "web_user"))
+    
+    offer = await session.pc.createOffer()
+    await session.pc.setLocalDescription(offer)
+    
+    return {
+        "session_id": session.session_id,
+        "sdp": session.pc.localDescription.sdp,
+        "type": session.pc.localDescription.type
+    }
+
+@app.post("/api/webrtc/answer")
+async def webrtc_answer(request: Request, clinic_id: str = Depends(require_clinic_id)):
+    """Handle answer from callee."""
+    data = await request.json()
+    session_id = data.get("session_id")
+    session = voice_handler.sessions.get(session_id)
+    
+    if session:
+        await session.pc.setRemoteDescription(
+            RTCSessionDescription(sdp=data["sdp"], type=data["type"])
+        )
+        return {"status": "ok"}
+    
+    return JSONResponse({"error": "Session not found"}, status_code=404)
+
+@app.get("/api/webrtc/ice-servers")
+async def webrtc_ice_servers():
+    """Return STUN/TURN server configuration."""
+    return {
+        "iceServers": [
+            {"urls": "stun:stun.l.google.com:19302"},
+            {"urls": "stun:stun1.l.google.com:19302"},
+        ]
+    }
+
+# WebSocket signaling endpoint
+@app.websocket("/api/webrtc/signaling")
+async def webrtc_signaling(websocket):
+    """WebSocket endpoint for WebRTC signaling."""
+    from app.core.middleware import get_current_clinic
+    import json
+    
+    # Extract clinic_id from query params
+    clinic_id = websocket.query_params.get("clinic_id", "default")
+    
+    # Accept connection
+    await websocket.accept()
+    
+    session_id = None
+    
+    try:
+        while True:
+            data = await websocket.receive_text()
+            msg = json.loads(data)
+            msg_type = msg.get("type")
+            
+            if msg_type == "offer":
+                result = await voice_handler.handle_offer(
+                    msg.get("session_id", ""),
+                    msg
+                )
+                await websocket.send_json({
+                    "type": "answer",
+                    "session_id": result["session_id"],
+                    "sdp": result["sdp"],
+                    "type": result["type"]
+                })
+                session_id = result["session_id"]
+            
+            elif msg_type == "ice-candidate":
+                await voice_handler.handle_ice_candidate(
+                    msg.get("session_id"),
+                    msg.get("candidate")
+                )
+            
+            elif msg_type == "hangup":
+                if session_id:
+                    await voice_handler.end_session(session_id)
+                break
+            
+            elif msg_type == "transcript":
+                session = voice_handler.sessions.get(session_id)
+                if session:
+                    await voice_handler.process_caller_text(
+                        session,
+                        msg.get("text", "")
+                    )
+                    
+    except Exception as e:
+        logger.error(f"WebSocket error: {e}")
+        try:
+            await websocket.send_json({"type": "error", "message": str(e)})
+        except:
+            pass
+    finally:
+        if session_id:
+            await voice_handler.end_session(session_id)
+
 
 # Health check endpoints (no clinic context required)
 @app.get("/health")

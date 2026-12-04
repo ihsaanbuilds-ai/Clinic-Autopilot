@@ -33,6 +33,7 @@ PUBLIC_PATHS = {
     "/docs",
     "/openapi.json",
     "/redoc",
+    "/webrtc-test",
 }
 
 # Paths that use clinic_id in path
