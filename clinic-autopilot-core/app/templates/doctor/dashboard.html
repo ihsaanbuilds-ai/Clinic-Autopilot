@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Dashboard - Clinic Autopilot</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; color: var(--primary); }
+        .logo svg { width: 36px; height: 36px; }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .btn {
+            padding: 10px 18px; border: none; border-radius: 10px;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-ghost { background: transparent; color: var(--text); }
+        .btn-ghost:hover { background: var(--bg); }
+        .btn-danger { background: var(--danger); color: white; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fef2f2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        
+        main { flex: 1; padding: 24px; max-width: 1400px; margin: 0 auto; width: 100%; }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .hero h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; }
+        .hero p { opacity: 0.9; font-size: 1rem; }
+        .hero-stats { display: flex; gap: 24px; }
+        .hero-stat { text-align: center; }
+        .hero-stat .num { font-size: 2rem; font-weight: 700; }
+        .hero-stat .label { opacity: 0.8; font-size: 0.875rem; }
+        
+        /* Voice Command Bar */
+        .voice-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .voice-btn {
+            width: 64px; height: 64px; border-radius: 50%;
+            border: none; background: var(--primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);
+        }
+        .voice-btn:hover { transform: scale(1.05); }
+        .voice-btn.listening { background: var(--danger); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4); } 50% { box-shadow: 0 4px 24px rgba(239, 68, 68, 0.6); } }
+        .voice-text { flex: 1; min-width: 200px; }
+        .voice-text h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+        .voice-text p { color: var(--text-muted); font-size: 0.875rem; }
+        .voice-transcript { background: var(--bg); border-radius: 8px; padding: 12px; margin-top: 8px; font-family: monospace; font-size: 0.875rem; min-height: 24px; }
+        
+        /* Grid Layout */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        
+        /* Cards */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .card-title { font-weight: 600; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .card-body { padding: 24px; }
+        
+        /* Today's Schedule */
+        .schedule-list { display: flex; flex-direction: column; gap: 12px; }
+        .appt-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex; align-items: center; gap: 16px;
+            transition: all 0.2s;
+        }
+        .appt-item:hover { border-color: var(--primary); }
+        .appt-time { font-weight: 700; font-size: 1.1rem; color: var(--primary); min-width: 80px; }
+        .appt-info { flex: 1; }
+        .appt-name { font-weight: 600; margin-bottom: 4px; }
+        .appt-details { color: var(--text-muted); font-size: 0.875rem; display: flex; gap: 16px; flex-wrap: wrap; }
+        .appt-status { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-confirmed { background: #dcfce7; color: #166534; }
+        .status-waitlist { background: #fef3c7; color: #92400e; }
+        .status-completed { background: #dbeafe; color: #1e40af; }
+        
+        /* Quick Stats */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+        .stat-num { font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .stat-label { color: var(--text-muted); font-size: 0.875rem; }
+        
+        /* Agent Messages */
+        .agent-feed { display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 8px; }
+        .agent-msg { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; gap: 12px; }
+        .agent-msg.urgent { border-left: 4px solid var(--danger); }
+        .agent-msg.info { border-left: 4px solid var(--primary); }
+        .agent-msg.success { border-left: 4px solid var(--success); }
+        .agent-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
+        .agent-content { flex: 1; }
+        .agent-time { color: var(--text-muted); font-size: 0.75rem; margin-bottom: 4px; }
+        .agent-text { font-size: 0.9rem; line-height: 1.5; }
+        .agent-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+        .agent-btn { padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; border: none; cursor: pointer; }
+        
+        /* Language Selector */
+        .lang-selector { position: relative; }
+        .lang-btn { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+        .lang-dropdown { position: absolute; top: 100%; right: 0; margin-top: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); min-width: 180px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s; z-index: 50; }
+        .lang-selector.open .lang-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lang-option { padding: 10px 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+        .lang-option:hover { background: var(--bg); }
+        .lang-option.active { background: #dbeafe; color: var(--primary); }
+        
+        /* Theme Toggle */
+        .theme-toggle { background: none; border: none; cursor: pointer; padding: 8px; border-radius: 8px; color: var(--text-muted); }
+        .theme-toggle:hover { background: var(--bg); color: var(--text); }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero { padding: 24px; text-align: center; }
+            .hero-stats { justify-content: center; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .voice-bar { flex-direction: column; align-items: stretch; }
+            .voice-btn { margin: 0 auto; }
+        }
+        
+        /* Empty State */
+        .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); }
+        .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="32" height="32" rx="8" fill="currentColor"/>
+                <path d="M8 12h16M8 16h12M8 20h8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            Dr. Dashboard
+        </div>
+        <div class="header-actions">
+            <div class="lang-selector" id="langSelector">
+                <button class="lang-btn" id="langBtn">
+                    <span id="currentLang">🇺🇸 English</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="lang-dropdown" id="langDropdown">
+                    <div class="lang-option active" data-lang="en" data-flag="🇺🇸"><span>🇺🇸</span> English</div>
+                    <div class="lang-option" data-lang="hi" data-flag="🇮🇳"><span>🇮🇳</span> हिंदी (Hindi)</div>
+                    <div class="lang-option" data-lang="ta" data-flag="🇮🇳"><span>🇮🇳</span> தமிழ் (Tamil)</div>
+                    <div class="lang-option" data-lang="te" data-flag="🇮🇳"><span>🇮🇳</span> తెలుగు (Telugu)</div>
+                    <div class="lang-option" data-lang="mr" data-flag="🇮🇳"><span>🇮🇳</span> मराठी (Marathi)</div>
+                    <div class="lang-option" data-lang="gu" data-flag="🇮🇳"><span>🇮🇳</span> ગુજરાતી (Gujarati)</div>
+                    <div class="lang-option" data-lang="bn" data-flag="🇧🇩"><span>🇧🇩</span> বাংলা (Bengali)</div>
+                    <div class="lang-option" data-lang="kn" data-flag="🇮🇳"><span>🇮🇳</span> ಕನ್ನಡ (Kannada)</div>
+                    <div class="lang-option" data-lang="ml" data-flag="🇮🇳"><span>🇮🇳</span> മലയാളം (Malayalam)</div>
+                </div>
+            </div>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <svg id="themeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </button>
+            <span class="badge badge-success" id="agentStatus">🤖 Agent Active</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="heroTitle">
+            <div>
+                <h1 id="heroTitle">Good morning, Dr. <span id="doctorName">Kurian</span> ☀️</h1>
+                <p id="heroSubtitle">Your AI agent has everything under control. You focus on patients.</p>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="num" id="statAppointments">12</div>
+                    <div class="label">Today's Appointments</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num" id="statWaitlist">3</div>
+                    <div class="label">Waitlist Offers</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num" id="statNewPatients">2</div>
+                    <div class="label">New Patients</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="num" id="statRevenue">₹45,000</div>
+                    <div class="label">Today's Revenue</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Voice Command Bar -->
+        <section class="voice-bar" aria-label="Voice Commands">
+            <button class="voice-btn" id="voiceBtn" aria-label="Start voice command" title="Hold to speak (or click once)">
+                <svg id="voiceIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="22"/>
+                    <line x1="8" y1="22" x2="16" y2="22"/>
+                </svg>
+            </button>
+            <div class="voice-text">
+                <h3>🎙️ Voice Command</h3>
+                <p id="voiceHint">Click or hold to speak: "Block tomorrow", "Move 10am to 2pm", "How's today?"</p>
+                <div class="voice-transcript" id="voiceTranscript" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- Grid Layout -->
+        <div class="grid">
+            <!-- Today's Schedule -->
+            <section class="card" aria-labelledby="scheduleTitle">
+                <header class="card-header">
+                    <h2 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Today's Schedule
+                    </h2>
+                    <span class="badge badge-info" id="scheduleCount">12 appointments</span>
+                </header>
+                <div class="card-body">
+                    <div class="schedule-list" id="scheduleList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agent Feed (Right Column) -->
+            <section class="card" aria-labelledby="agentTitle">
+                <header class="card-header">
+                    <h2 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+                        Agent Updates
+                    </h2>
+                    <button class="btn btn-ghost" style="font-size: 0.8rem; padding: 6px 12px;" id="markAllRead">Mark all read</button>
+                </header>
+                <div class="card-body" style="padding: 0;">
+                    <div class="agent-feed" id="agentFeed">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Stats -->
+            <section class="card" aria-labelledby="statsTitle">
+                <header class="card-header">
+                    <h2 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Quick Stats
+                    </h2>
+                </header>
+                <div class="card-body" style="padding: 0;">
+                    <div class="stats-grid" id="statsGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agent Actions / Upcoming Tasks -->
+            <section class="card" aria-labelledby="actionsTitle">
+                <header class="card-header">
+                    <h2 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/></svg>
+                        Agent Actions
+                    </h2>
+                </header>
+                <div class="card-body">
+                    <div class="agent-feed" id="actionFeed">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // ==================== STATE ====================
+        const state = {
+            doctorName: 'Kurian',
+            language: 'en',
+            theme: 'light',
+            isListening: false,
+            recognition: null,
+            appointments: [],
+            agentMessages: [],
+            actions: [],
+            stats: {}
+        };
+
+        // ==================== TRANSLATIONS ====================
+        const translations = {
+            en: {
+                goodMorning: "Good morning, Dr.",
+                agentActive: "🤖 Agent Active",
+                voiceCommand: "Voice Command",
+                voiceHint: "Click or hold to speak: \"Block tomorrow\", \"Move 10am to 2pm\", \"How's today?\"",
+                listening: "🎙️ Listening... Speak now",
+                processing: "⏳ Processing...",
+                todaySchedule: "Today's Schedule",
+                agentUpdates: "Agent Updates",
+                quickStats: "Quick Stats",
+                agentActions: "Agent Actions",
+                markAllRead: "Mark all read",
+                appointments: "appointments",
+                noAppointments: "No appointments today. Enjoy your day! 😊",
+                noUpdates: "All caught up! Agent is monitoring everything.",
+                noActions: "No pending actions. Agent has everything handled.",
+                newPatient: "New patient",
+                waitlistOffer: "Waitlist offer sent",
+                appointmentConfirmed: "Appointment confirmed",
+                appointmentCancelled: "Appointment cancelled",
+                slotBlocked: "Slot blocked",
+                revenue: "Revenue",
+                newPatients: "New Patients",
+                waitlistOffers: "Waitlist Offers",
+                todaysAppointments: "Today's Appointments",
+                confirmed: "Confirmed",
+                waitlist: "Waitlist",
+                completed: "Completed",
+                blocked: "Blocked",
+                available: "Available",
+                block: "Block",
+                unblock: "Unblock",
+                reschedule: "Reschedule",
+                cancel: "Cancel",
+                confirm: "Confirm",
+                speakToAgent: "Speak to Agent",
+                agentHandling: "Agent is handling everything. You focus on patients. 😊"
+            },
+            hi: {
+                goodMorning: "सुप्रभात, डॉ.",
+                agentActive: "🤖 एजेंट सक्रिय",
+                voiceCommand: "आवाज कमांड",
+                voiceHint: "क्लिक करें या दबाए रखें: \"कल ब्लॉक करें\", \"10 बजे को 2 बजे करें\", \"आज कैसा है?\"",
+                listening: "🎙️ सुन रहा हूँ... बोलें",
+                processing: "⏳ प्रोसेसिंग...",
+                todaySchedule: "आज का शेड्यूल",
+                agentUpdates: "एजेंट अपडेट्स",
+                quickStats: "त्वरित आँकड़े",
+                agentActions: "एजेंट कार्य",
+                markAllRead: "सब पढ़े हुए",
+                appointments: "अपॉइंटमेंट्स",
+                noAppointments: "आज कोई अपॉइंटमेंट नहीं। आनंद लें! 😊",
+                noUpdates: "सब ठीक है! एजेंट सब देख रहा है।",
+                noActions: "कोई लंबित कार्य नहीं। एजेंट ने सब संभाल लिया।",
+                newPatient: "नया मरीज़",
+                waitlistOffer: "वेटलिस्ट ऑफर भेजा",
+                appointmentConfirmed: "अपॉइंटमेंट कन्फर्म",
+                appointmentCancelled: "अपॉइंटमेंट रद्द",
+                slotBlocked: "स्लॉट ब्लॉक किया",
+                revenue: "राजस्व",
+                newPatients: "नए मरीज़",
+                waitlistOffers: "वेटलिस्ट ऑफर",
+                todaysAppointments: "आज के अपॉइंटमेंट्स",
+                confirmed: "पुष्टि",
+                waitlist: "वेटलिस्ट",
+                completed: "पूर्ण",
+                blocked: "ब्लॉक",
+                available: "उपलब्ध",
+                block: "ब्लॉक",
+                unblock: "अनब्लॉक",
+                reschedule: "पुनर्निर्धारित",
+                cancel: "रद्द",
+                confirm: "पुष्टि",
+                speakToAgent: "एजेंट से बात करें",
+                agentHandling: "एजेंट सब संभाल रहा है। आप मरीज़ों पर ध्यान दें। 😊"
+            },
+            ta: {
+                goodMorning: "காலை வணக்கம், டாக்டர்.",
+                agentActive: "🤖 எஜண்ட் செயலில் உள்ளது",
+                voiceCommand: "குரல் கட்டளை",
+                voiceHint: "அமர்த்துங்கள் அல்லது தட்டவும்: \"நாளை பிளாக் செய்\", \"10 மணியை 2 மணிக்கு மாற்று\", \"இன்று எப்படி?\"",
+                listening: "🎙️ கேட்டு கொள்ளுகிறேன்... பேசுங்கள்",
+                processing: "⏳ செயலாக்குகிறது...",
+                todaySchedule: "இன்றைய திட்டம்",
+                agentUpdates: "எஜண்ட் புதுப்பிப்புகள்",
+                quickStats: "விரைவு புள்ளிவிவரங்கள்",
+                agentActions: "எஜண்ட் செயல்கள்",
+                markAllRead: "அனைத்தையும் வாசித்ததாகgeschlossen",
+                appointments: "நியமனங்கள்",
+                noAppointments: "இன்று எந்த நியமனங்களும் இல்லை. உங்கள் நாளை ആனந்திக்கவும்! 😊",
+                noUpdates: "அனைத்தும் சரி! எஜண்ட் எல்லாவற்றையும் கவனிக்கிறது.",
+                noActions: "நிலுவை நடவடிக்கைகள் இல்லை. எஜண்ட் அனைத்தையும் கையாள்கிறது.",
+                newPatient: "புதிய நோயாளி",
+                waitlistOffer: "காத்திருப்பு பட்டியல் ஒத்தியைவு அனுப்பப்பட்டது",
+                appointmentConfirmed: "நியமனம் உறுதிப்படுத்தப்பட்டது",
+                appointmentCancelled: "நியமனம் ரத்து செய்யப்பட்டது",
+                slotBlocked: "ச்லாட் தடுக்கப்பட்டது",
+                revenue: "வருமானம்",
+                newPatients: "புதிய நோயாளிகள்",
+                waitlistOffers: "காத்திருப்பு பட்டியல் ஒத்திய veu",
+                todaysAppointments: "இன்றைய நியமனங்கள்",
+                confirmed: "உறுதிப்படுத்தப்பட்டது",
+                waitlist: "காத்திருப்பு பட்டியல்",
+                completed: "முடித்தது",
+                blocked: "தடுக்கப்பட்டது",
+                available: "கிடைக்கும்",
+                block: "தடுகोल்",
+                unblock: "தடுப்பு நீக்கு",
+                reschedule: "மறுபடியே திட்டமிடு",
+                cancel: "ரத்து செய்",
+                confirm: "உறுதிப்படுத்து",
+                speakToAgent: "எஜண்டுடன் பேசுங்கள்",
+                agentHandling: "எஜண்ட் அனைத்தையும் கையாள்கிறது. நீங்கள் நோயாளிகளில் கவனம் செலுத்துங்கள். 😊"
+            }
+        };
+
+        // ==================== MOCK DATA ====================
+        const mockAppointments = [
+            { id: 1, time: "09:00", patient: "Priya Sharma", phone: "98765 43210", doctor: "Dr. Kurian", status: "confirmed", type: "Consultation" },
+            { id: 2, time: "09:30", patient: "Rajesh Kumar", phone: "98765 43211", doctor: "Dr. Kurian", status: "confirmed", type: "Follow-up" },
+            { id: 3, time: "10:00", patient: "Anita Desai", phone: "98765 43212", doctor: "Dr. Kurian", status: "confirmed", type: "Consultation" },
+            { id: 4, time: "10:30", patient: "Vikram Singh", phone: "98765 43213", doctor: "Dr. Kurian", status: "waitlist", type: "Consultation" },
+            { id: 5, time: "11:00", patient: "Meera Patel", phone: "98765 43214", doctor: "Dr. Kurian", status: "confirmed", type: "Follow-up" },
+            { id: 6, time: "11:30", patient: "Arjun Reddy", phone: "98765 43215", doctor: "Dr. Kurian", status: "confirmed", type: "Consultation" },
+            { id: 7, time: "12:00", patient: "Kavya Nair", phone: "98765 43216", doctor: "Dr. Kurian", status: "confirmed", type: "Check-up" },
+            { id: 8, time: "14:00", patient: "Rohan Gupta", phone: "98765 43217", doctor: "Dr. Kurian", status: "confirmed", type: "Consultation" },
+            { id: 9, time: "14:30", patient: "Sneha Iyer", phone: "98765 43218", doctor: "Dr. Kurian", status: "confirmed", type: "Follow-up" },
+            { id: 10, time: "15:00", patient: "Aditya Verma", phone: "98765 43219", doctor: "Dr. Kurian", status: "confirmed", type: "Consultation" },
+            { id: 11, time: "15:30", patient: "Pooja Joshi", phone: "98765 43220", doctor: "Dr. Kurian", status: "waitlist", type: "Consultation" },
+            { id: 12, time: "16:00", patient: "Kiran Rao", phone: "98765 43221", doctor: "Dr. Kurian", status: "confirmed", type: "Check-up" }
+        ];
+
+        const mockAgentMessages = [
+            { id: 1, type: 'info', time: '07:30', text: 'Good morning! Today you have 12 appointments. 2 new patients, 3 waitlist offers pending. All set for the day!', read: false },
+            { id: 2, type: 'success', time: '08:15', text: 'Appointment #3 (Anita Desai, 10:00) confirmed via WhatsApp. Patient replied "1" to confirm.', read: false },
+            { id: 3, type: 'info', time: '09:00', text: 'Priya Sharma (09:00) has arrived. Ready when you are.', read: true },
+            { id: 4, type: 'warning', time: '09:30', text: 'Rajesh Kumar (09:30) running 10 min late. Agent sent "No worries, take your time" message.', read: false },
+            { id: 5, type: 'success', time: '10:00', text: 'Waitlist offer sent to Pooja Joshi for 15:30 slot (cancelled by Arjun). 30 min to respond.', read: false },
+            { id: 6, type: 'info', time: '10:30', text: 'Anita Desai (10:00) completed. Post-consult follow-up scheduled for 2 days.', read: true },
+            { id: 7, type: 'urgent', time: '11:15', text: 'EMERGENCY: Patient called with chest pain. Agent sent emergency protocol & alerted you. Patient advised to call 108.', read: false },
+            { id: 8, type: 'info', time: '12:00', text: 'Lunch break: 12:30 - 14:00. Next appointment at 14:00 (Rohan Gupta).', read: true }
+        ];
+
+        const mockActions = [
+            { id: 1, type: 'waitlist_claim', priority: 'high', title: 'Waitlist Claim Pending', text: 'Pooja Joshi has 12 minutes to claim 15:30 slot. Agent will notify you.', action: 'View', actionType: 'view_waitlist' },
+            { id: 2, type: 'block_request', priority: 'normal', title: 'Block Date Request', text: 'Dr. Patel requested to block tomorrow afternoon. Approve?', action: 'Approve', actionType: 'approve_block' },
+            { id: 3, type: 'reschedule', priority: 'normal', title: 'Reschedule Request', text: 'Patient Vikram Singh wants to move 10:30 to 15:00. Slot available.', action: 'Confirm', actionType: 'confirm_reschedule' },
+            { id: 4, type: 'feedback', priority: 'low', title: 'Patient Feedback', text: 'Anita Desai rated 5/5. Agent sent Google Review link.', action: 'View', actionType: 'view_feedback' }
+        ];
+
+        const mockStats = {
+            todayAppointments: 12,
+            confirmed: 10,
+            waitlist: 2,
+            completed: 6,
+            cancelled: 1,
+            noShow: 0,
+            newPatients: 2,
+            waitlistOffers: 3,
+            revenue: 45000,
+            avgWaitTime: '8 min',
+            patientSatisfaction: '4.9/5'
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const elements = {
+            doctorName: document.getElementById('doctorName'),
+            statAppointments: document.getElementById('statAppointments'),
+            statWaitlist: document.getElementById('statWaitlist'),
+            statNewPatients: document.getElementById('statNewPatients'),
+            statRevenue: document.getElementById('statRevenue'),
+            scheduleCount: document.getElementById('scheduleCount'),
+            scheduleList: document.getElementById('scheduleList'),
+            agentFeed: document.getElementById('agentFeed'),
+            actionFeed: document.getElementById('actionFeed'),
+            statsGrid: document.getElementById('statsGrid'),
+            voiceBtn: document.getElementById('voiceBtn'),
+            voiceIcon: document.getElementById('voiceIcon'),
+            voiceHint: document.getElementById('voiceHint'),
+            voiceTranscript: document.getElementById('voiceTranscript'),
+            langSelector: document.getElementById('langSelector'),
+            langBtn: document.getElementById('langBtn'),
+            langDropdown: document.getElementById('langDropdown'),
+            currentLang: document.getElementById('currentLang'),
+            themeToggle: document.getElementById('themeToggle'),
+            themeIcon: document.getElementById('themeIcon'),
+            agentStatus: document.getElementById('agentStatus'),
+            markAllRead: document.getElementById('markAllRead'),
+            heroSubtitle: document.getElementById('heroSubtitle')
+        };
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            loadTheme();
+            loadLanguage();
+            setupEventListeners();
+            renderAll();
+            startAgentSimulation();
+            initSpeechRecognition();
+        }
+
+        function setupEventListeners() {
+            // Theme toggle
+            elements.themeToggle.addEventListener('click', toggleTheme);
+
+            // Language selector
+            elements.langBtn.addEventListener('click', () => {
+                elements.langSelector.classList.toggle('open');
+            });
+            document.querySelectorAll('.lang-option').forEach(opt => {
+                opt.addEventListener('click', () => setLanguage(opt.dataset.lang));
+            });
+            document.addEventListener('click', (e) => {
+                if (!elements.langSelector.contains(e.target)) {
+                    elements.langSelector.classList.remove('open');
+                }
+            });
+
+            // Voice button
+            elements.voiceBtn.addEventListener('click', toggleListening);
+            elements.voiceBtn.addEventListener('mousedown', () => { if (!state.isListening) startListening(); });
+            elements.voiceBtn.addEventListener('mouseup', () => { if (state.isListening) stopListening(); });
+            elements.voiceBtn.addEventListener('mouseleave', () => { if (state.isListening) stopListening(); });
+            elements.voiceBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startListening(); }, { passive: true });
+            elements.voiceBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopListening(); });
+
+            // Mark all read
+            elements.markAllRead.addEventListener('click', markAllRead);
+
+            // Hero subtitle rotation
+            rotateHeroSubtitle();
+        }
+
+        // ==================== THEME ====================
+        function loadTheme() {
+            const saved = localStorage.getItem('theme') || 'light';
+            state.theme = saved;
+            document.documentElement.setAttribute('data-theme', saved);
+            updateThemeIcon();
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', state.theme);
+            document.documentElement.setAttribute('data-theme', state.theme);
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const icon = elements.themeIcon;
+            if (state.theme === 'dark') {
+                icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+            } else {
+                icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            }
+        }
+
+        // ==================== LANGUAGE ====================
+        function loadLanguage() {
+            const saved = localStorage.getItem('language') || 'en';
+            setLanguage(saved);
+        }
+
+        function setLanguage(lang) {
+            state.language = lang;
+            localStorage.setItem('language', lang);
+            
+            const t = translations[lang];
+            const flag = document.querySelector(`.lang-option[data-lang="${lang}"]`)?.dataset.flag || '🇺🇸';
+            
+            elements.currentLang.textContent = `${flag} ${lang === 'en' ? 'English' : lang === 'hi' ? 'हिंदी' : lang === 'ta' ? 'தமிழ்' : lang}`;
+            
+            // Update UI texts
+            elements.heroSubtitle.textContent = t.agentHandling;
+            elements.agentStatus.textContent = t.agentActive;
+            elements.voiceHint.textContent = t.voiceHint;
+            elements.voiceCommand.textContent = t.voiceCommand;
+            document.querySelector('[aria-labelledby="scheduleTitle"] .card-title').childNodes[1].textContent = ' ' + t.todaySchedule;
+            document.querySelector('[aria-labelledby="agentTitle"] .card-title').childNodes[1].textContent = ' ' + t.agentUpdates;
+            document.querySelector('[aria-labelledby="statsTitle"] .card-title').childNodes[1].textContent = ' ' + t.quickStats;
+            document.querySelector('[aria-labelledby="actionsTitle"] .card-title').childNodes[1].textContent = ' ' + t.agentActions;
+            elements.markAllRead.textContent = t.markAllRead;
+            elements.heroSubtitle.textContent = t.agentHandling;
+            
+            // Update schedule count badge
+            renderSchedule();
+            renderAgentFeed();
+            renderActions();
+            renderStats();
+            
+            elements.langSelector.classList.remove('open');
+        }
+
+        function getTranslation(key) {
+            return translations[state.language]?.[key] || translations.en[key];
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderAll() {
+            elements.doctorName.textContent = state.doctorName;
+            renderSchedule();
+            renderAgentFeed();
+            renderActions();
+            renderStats();
+            updateHeroStats();
+        }
+
+        function updateHeroStats() {
+            elements.statAppointments.textContent = mockStats.todayAppointments;
+            elements.statWaitlist.textContent = mockStats.waitlistOffers;
+            elements.statNewPatients.textContent = mockStats.newPatients;
+            elements.statRevenue.textContent = '₹' + mockStats.revenue.toLocaleString();
+        }
+
+        function renderSchedule() {
+            const t = translations[state.language];
+            const list = elements.scheduleList;
+            list.innerHTML = '';
+
+            if (mockAppointments.length === 0) {
+                list.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p>${t.noAppointments}</p></div>`;
+                elements.scheduleCount.textContent = `0 ${t.appointments}`;
+                return;
+            }
+
+            elements.scheduleCount.textContent = `${mockAppointments.length} ${t.appointments}`;
+
+            mockAppointments.forEach(appt => {
+                const statusLabels = {
+                    confirmed: t.confirmed,
+                    waitlist: t.waitlist,
+                    completed: t.completed,
+                    cancelled: t.cancelled
+                };
+                const statusClass = `status-${appt.status}`;
+                const statusLabel = statusLabels[appt.status] || appt.status;
+
+                const div = document.createElement('div');
+                div.className = 'appt-item';
+                div.innerHTML = `
+                    <div class="appt-time">${appt.time}</div>
+                    <div class="appt-info">
+                        <div class="appt-name">${appt.patient}</div>
+                        <div class="appt-details">
+                            <span>${appt.type}</span>
+                            <span>${appt.phone}</span>
+                        </div>
+                    </div>
+                    <span class="appt-status ${statusClass}">${statusLabel}</span>
+                `;
+                list.appendChild(div);
+            });
+
+            elements.scheduleCount.textContent = `${mockAppointments.length} ${t.appointments}`;
+        }
+
+        function renderAgentFeed() {
+            const t = translations[state.language];
+            const feed = elements.agentFeed;
+            feed.innerHTML = '';
+
+            if (mockAgentMessages.length === 0) {
+                feed.innerHTML = `<div class="empty-state" style="padding: 24px;"><p>${t.noUpdates}</p></div>`;
+                return;
+            }
+
+            mockAgentMessages.forEach(msg => {
+                const typeLabels = { info: t.newPatient, success: t.appointmentConfirmed, warning: t.waitlistOffer, urgent: '🚨 Emergency' };
+                const typeClass = msg.type === 'urgent' ? 'urgent' : msg.type;
+                const typeLabel = typeLabels[msg.type] || msg.type;
+
+                const div = document.createElement('div');
+                div.className = `agent-msg ${typeClass}`;
+                div.innerHTML = `
+                    <div class="agent-avatar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="22"/>
+                            <line x1="8" y1="22" x2="16" y2="22"/>
+                        </svg>
+                    </div>
+                    <div class="agent-content">
+                        <div class="agent-time">${msg.time} • ${typeLabel}${msg.read ? ' ✓' : ' • New'}</div>
+                        <div class="agent-text">${msg.text}</div>
+                        ${!msg.read ? `<div class="agent-actions"><button class="agent-btn" style="background: var(--primary); color: white;" onclick="markAgentRead(${msg.id})">${t.markAllRead}</button></div>` : ''}
+                    </div>
+                `;
+                feed.appendChild(div);
+            });
+        }
+
+        function renderActions() {
+            const t = translations[state.language];
+            const feed = elements.actionFeed;
+            feed.innerHTML = '';
+
+            if (mockActions.length === 0) {
+                feed.innerHTML = `<div class="empty-state" style="padding: 24px;"><p>${t.noActions}</p></div>`;
+                return;
+            }
+
+            mockActions.forEach(action => {
+                const priorityClass = action.priority === 'high' ? 'urgent' : action.priority === 'normal' ? 'info' : 'success';
+                const div = document.createElement('div');
+                div.className = `agent-msg ${priorityClass}`;
+                div.innerHTML = `
+                    <div class="agent-avatar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/>
+                        </svg>
+                    </div>
+                    <div class="agent-content">
+                        <div class="agent-time">${action.title} • ${action.priority === 'high' ? '⚡ High' : action.priority === 'normal' ? '📋 Normal' : '📋 Low'}</div>
+                        <div class="agent-text">${action.text}</div>
+                        <div class="agent-actions">
+                            <button class="agent-btn" style="background: var(--primary); color: white;" onclick="handleAction(${action.id}, '${action.actionType}')">${action.action}</button>
+                            <button class="agent-btn" style="background: var(--bg); color: var(--text);" onclick="dismissAction(${action.id})">Dismiss</button>
+                        </div>
+                    </div>
+                `;
+                feed.appendChild(div);
+            });
+        }
+
+        function renderStats() {
+            const t = translations[state.language];
+            const grid = elements.statsGrid;
+            grid.innerHTML = '';
+
+            const stats = [
+                { label: t.todaysAppointments, value: mockStats.todayAppointments, icon: '📅' },
+                { label: t.confirmed, value: mockStats.confirmed, icon: '✅' },
+                { label: t.waitlistOffers, value: mockStats.waitlistOffers, icon: '⏳' },
+                { label: t.revenue, value: '₹' + mockStats.revenue.toLocaleString(), icon: '💰' },
+                { label: t.newPatients, value: mockStats.newPatients, icon: '👥' },
+                { label: t.waitlistOffers, value: mockStats.waitlistOffers, icon: '⏳' },
+                { label: 'Avg Wait', value: mockStats.avgWaitTime, icon: '⏱️' },
+                { label: 'Satisfaction', value: mockStats.patientSatisfaction, icon: '⭐' }
+            ];
+
+            stats.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'stat-card';
+                div.innerHTML = `
+                    <div style="font-size: 1.5rem; margin-bottom: 8px;">${s.icon}</div>
+                    <div class="stat-num">${s.value}</div>
+                    <div class="stat-label">${s.label}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // ==================== VOICE RECOGNITION ====================
+        function initSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                elements.voiceHint.textContent = getTranslation('voiceHint') + ' (Speech recognition not supported in this browser)';
+                elements.voiceBtn.style.display = 'none';
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            state.recognition = new SpeechRecognition();
+            state.recognition.continuous = false;
+            state.recognition.interimResults = true;
+            state.recognition.lang = state.language === 'hi' ? 'hi-IN' : state.language === 'ta' ? 'ta-IN' : 'en-IN';
+
+            state.recognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    }
+                }
+                if (finalTranscript) {
+                    elements.voiceTranscript.textContent = finalTranscript;
+                    processVoiceCommand(finalTranscript);
+                }
+            };
+
+            state.recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                stopListening();
+            };
+
+            state.recognition.onend = () => {
+                if (state.isListening) {
+                    state.recognition.start();
+                }
+            };
+        }
+
+        function startListening() {
+            if (!state.recognition || state.isListening) return;
+            
+            state.isListening = true;
+            elements.voiceBtn.classList.add('listening');
+            elements.voiceHint.textContent = getTranslation('listening');
+            elements.voiceTranscript.textContent = '';
+            
+            try {
+                state.recognition.lang = state.language === 'hi' ? 'hi-IN' : state.language === 'ta' ? 'ta-IN' : 'en-IN';
+                state.recognition.start();
+            } catch (e) {
+                console.error('Recognition start error:', e);
+                stopListening();
+            }
+        }
+
+        function stopListening() {
+            if (!state.recognition || !state.isListening) return;
+            
+            state.isListening = false;
+            elements.voiceBtn.classList.remove('listening');
+            elements.voiceHint.textContent = getTranslation('voiceHint');
+            
+            try {
+                state.recognition.stop();
+            } catch (e) {
+                console.error('Recognition stop error:', e);
+            }
+        }
+
+        function toggleListening() {
+            if (state.isListening) {
+                stopListening();
+            } else {
+                startListening();
+            }
+        }
+
+        // ==================== VOICE COMMAND PROCESSING ====================
+        async function processVoiceCommand(text) {
+            elements.voiceHint.textContent = getTranslation('processing');
+            elements.voiceTranscript.textContent = text;
+
+            // Send to backend for processing
+            try {
+                const response = await fetch('/api/doctor/voice-command', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Clinic-ID': 'test-clinic' // In production, get from session
+                    },
+                    body: JSON.stringify({ text, language: state.language })
+                });
+
+                const result = await response.json();
+                
+                if (result.response) {
+                    speakResponse(result.response);
+                    elements.voiceTranscript.textContent = result.response;
+                }
+                
+                if (result.action) {
+                    // Handle specific actions (block date, reschedule, etc.)
+                    await handleVoiceAction(result.action);
+                }
+                
+            } catch (error) {
+                console.error('Voice command error:', error);
+                speakResponse('Sorry, I couldn\'t process that. Please try again.');
+            } finally {
+                elements.voiceHint.textContent = getTranslation('voiceHint');
+            }
+        }
+
+        function speakResponse(text) {
+            // Use browser TTS
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = state.language === 'hi' ? 'hi-IN' : state.language === 'ta' ? 'ta-IN' : 'en-IN';
+                utterance.rate = 1.0;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        async function handleVoiceAction(action) {
+            switch (action.type) {
+                case 'block_date':
+                    // Call API to block date
+                    await fetch('/api/doctor/block-date', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Clinic-ID': 'test-clinic' },
+                        body: JSON.stringify({ date: action.date, reason: action.reason })
+                    });
+                    break;
+                case 'unblock_date':
+                    await fetch('/api/doctor/unblock-date', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Clinic-ID': 'test-clinic' },
+                        body: JSON.stringify({ date: action.date })
+                    });
+                    break;
+                case 'reschedule':
+                    await fetch('/api/doctor/reschedule', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Clinic-ID': 'test-clinic' },
+                        body: JSON.stringify({ appointmentId: action.appointmentId, newTime: action.newTime })
+                    });
+                    break;
+            }
+            renderAll(); // Refresh UI
+        }
+
+        // ==================== AGENT SIMULATION ====================
+        function startAgentSimulation() {
+            // Simulate real-time agent updates
+            setInterval(() => {
+                // Randomly mark a message as read
+                const unread = mockAgentMessages.filter(m => !m.read);
+                if (unread.length > 0 && Math.random() < 0.1) {
+                    const msg = unread[Math.floor(Math.random() * unread.length)];
+                    msg.read = true;
+                    renderAgentFeed();
+                }
+            }, 30000);
+
+            // Simulate new agent message every 2-5 minutes
+            setInterval(() => {
+                if (Math.random() < 0.3) {
+                    const newMsg = generateRandomAgentMessage();
+                    mockAgentMessages.unshift(newMsg);
+                    if (mockAgentMessages.length > 20) mockAgentMessages.pop();
+                    renderAgentFeed();
+                    
+                    // Show browser notification
+                    if (Notification.permission === 'granted') {
+                        new Notification('Clinic Autopilot', { body: newMsg.text });
+                    }
+                }
+            }, 120000);
+
+            // Request notification permission
+            if (Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        function generateRandomAgentMessage() {
+            const messages = [
+                { type: 'info', text: 'New patient booked: Rahul Mehta for tomorrow 10:00 AM' },
+                { type: 'success', text: 'Waitlist offer claimed by Suresh Patel for 15:30 slot' },
+                { type: 'info', text: 'Patient Meera Patel confirmed 11:00 AM appointment' },
+                { type: 'warning', text: 'Patient running late for 14:00 appointment. Agent notified.' },
+                { type: 'success', text: 'Post-consult follow-up sent to 3 patients from yesterday' },
+                { type: 'info', text: 'New waitlist offer sent to Deepak Sharma for 10:30 AM tomorrow' }
+            ];
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            return {
+                id: Date.now(),
+                type: msg.type,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                text: msg.text,
+                read: false
+            };
+        }
+
+        // ==================== HELPER FUNCTIONS ====================
+        function markAgentRead(id) {
+            const msg = mockAgentMessages.find(m => m.id === id);
+            if (msg) { msg.read = true; renderAgentFeed(); }
+        }
+
+        function markAllRead() {
+            mockAgentMessages.forEach(m => m.read = true);
+            renderAgentFeed();
+        }
+
+        function handleAction(id, type) {
+            const action = mockActions.find(a => a.id === id);
+            if (!action) return;
+
+            // Simulate handling
+            alert(`Action: ${action.title}\nType: ${type}\n\nIn production, this would call the appropriate API.`);
+            
+            // Remove from list
+            const idx = mockActions.findIndex(a => a.id === id);
+            if (idx > -1) mockActions.splice(idx, 1);
+            renderActions();
+        }
+
+        function dismissAction(id) {
+            const idx = mockActions.findIndex(a => a.id === id);
+            if (idx > -1) mockActions.splice(idx, 1);
+            renderActions();
+        }
+
+        function rotateHeroSubtitle() {
+            const subtitles = [
+                getTranslation('agentHandling'),
+                'Agent handled 3 waitlist claims this morning ☕',
+                '2 new patients booked via WhatsApp while you slept 🌙',
+                'Zero no-shows yesterday! Agent\'s reminders working 📈',
+                'All follow-ups sent automatically. You\'re welcome 😊'
+            ];
+            let idx = 0;
+            setInterval(() => {
+                idx = (idx + 1) % subtitles.length;
+                elements.heroSubtitle.textContent = subtitles[idx];
+            }, 8000);
+        }
+
+        // ==================== START ====================
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
