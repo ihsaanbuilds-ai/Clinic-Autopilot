@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 # Import API routes
 from app.api.routes import router as api_router
 from app.api.doctor_routes import router as doctor_router
+from app.api.patient_routes import router as patient_router
 
 # Import WebRTC voice
 from app.channels.webrtc_voice import voice_handler
@@ -237,6 +238,7 @@ app.add_middleware(
 # Include API routes
 app.include_router(api_router, prefix="/api")
 app.include_router(doctor_router, prefix="/api")
+app.include_router(patient_router, prefix="/api")
 
 # Include WebRTC voice routes (from aiohttp app)
 # Mount WebRTC test page
@@ -256,6 +258,12 @@ async def doctor_dashboard_page():
 async def doctor_analytics_page():
     """Serve Doctor Analytics Dashboard."""
     with open("app/templates/doctor/analytics.html", "r") as f:
+        return HTMLResponse(content=f.read())
+
+@app.get("/patient", response_class=HTMLResponse)
+async def patient_portal_page():
+    """Serve Patient Portal - Self-service portal for patients."""
+    with open("app/templates/patient/index.html", "r") as f:
         return HTMLResponse(content=f.read())
 
 # WebRTC API endpoints

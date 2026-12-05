@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Patient Portal - Clinic Autopilot</title>
+    <meta name="theme-color" content="#0ea5e9">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Patient Portal">
+    <link rel="manifest" href="/patient/manifest.json">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Auth Pages */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .auth-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .auth-title { text-align: center; font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+        .auth-subtitle { text-align: center; color: var(--text-muted); margin-bottom: 24px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 8px; }
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--bg);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary)20; }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { background: transparent; color: var(--text); }
+        .btn-ghost:hover { background: var(--bg); }
+        .btn-danger { background: var(--danger); color: white; }
+        .error-message { color: var(--danger); font-size: 0.875rem; margin-top: 8px; text-align: center; }
+        .success-message { color: var(--success); font-size: 0.875rem; margin-top: 8px; text-align: center; }
+        .otp-inputs { display: flex; gap: 8px; justify-content: center; margin: 24px 0; }
+        .otp-input {
+            width: 48px;
+            height: 56px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .otp-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary)20; }
+        .resend-timer { text-align: center; color: var(--text-muted); font-size: 0.875rem; margin-top: 16px; }
+        .resend-link { color: var(--primary); font-weight: 600; cursor: pointer; }
+        
+        /* App Layout */
+        .app-layout { display: flex; flex: 1; }
+        .sidebar {
+            width: 280px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .sidebar.open { transform: translateX(0); }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-nav { flex: 1; padding: 16px; overflow-y: auto; }
+        .nav-section { margin-bottom: 24px; }
+        .nav-section-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 12px; padding: 0 16px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+        .nav-item:hover, .nav-item.active { background: var(--primary)15; color: var(--primary); }
+        .nav-item svg { width: 22px; height: 22px; flex-shrink: 0; }
+        .nav-badge { margin-left: auto; background: var(--danger); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 12px;
+        }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem; }
+        .user-info { flex: 1; min-width: 0; }
+        .user-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { font-size: 0.75rem; color: var(--text-muted); }
+        
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            padding: 20px 16px 100px;
+            max-width: 100%;
+            width: 100%;
+        }
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 50;
+        }
+        .menu-btn { background: none; border: none; padding: 10px; border-radius: 10px; color: var(--text); cursor: pointer; }
+        .page-title { font-weight: 600; font-size: 1.1rem; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .lang-btn { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; font-size: 0.8rem; }
+        
+        .page { display: none; padding-top: 80px; padding-bottom: 100px; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .card-title { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+        .card-body { padding: 20px; }
+        .stat-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: var(--text-muted); font-size: 0.9rem; }
+        .stat-value { font-weight: 600; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fef2f2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-neutral { background: #f1f5f9; color: #475569; }
+        
+        .btn-small { padding: 8px 16px; font-size: 0.875rem; border-radius: 8px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-danger { background: var(--danger); color: white; }
+        
+        .appointment-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .appt-time { font-weight: 700; font-size: 1.1rem; color: var(--primary); min-width: 80px; }
+        .appt-info { flex: 1; }
+        .appt-name { font-weight: 600; margin-bottom: 4px; }
+        .appt-details { color: var(--text-muted); font-size: 0.875rem; display: flex; gap: 16px; flex-wrap: wrap; }
+        .appt-status { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-confirmed { background: #dcfce7; color: #166534; }
+        .status-waitlist { background: #fef3c7; color: #92400e; }
+        .status-completed { background: #dbeafe; color: #1e40af; }
+        .status-cancelled { background: #fef2f2; color: #991b1b; }
+        
+        .prescription-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .prescription-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .prescription-date { color: var(--text-muted); font-size: 0.875rem; }
+        .prescription-doctor { font-weight: 600; }
+        .medicine-list { display: flex; flex-direction: column; gap: 8px; }
+        .medicine-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .medicine-name { font-weight: 500; }
+        .medicine-dosage { color: var(--text-muted); font-size: 0.875rem; }
+        
+        .payment-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .payment-amount { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        .payment-status { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-paid { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-failed { background: #fef2f2; color: #991b1b; }
+        
+        .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+        .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
+        .empty-state p { margin-bottom: 16px; }
+        
+        .floating-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 16px rgba(14,165,233,0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 50;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 8px;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nav-btn.active { color: var(--primary); }
+        .nav-btn svg { width: 24px; height: 24px; }
+        
+        @media (min-width: 768px) {
+            .sidebar { transform: translateX(0); }
+            .main-content { margin-left: 280px; }
+            .menu-btn { display: none; }
+            .bottom-nav { display: none; }
+            .floating-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Pages -->
+    <div id="authPage" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="currentColor"/>
+                    <path d="M8 12h16M8 16h12M8 20h8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Clinic Autopilot
+            </div>
+            <h1 class="auth-title" id="authTitle">Welcome back</h1>
+            <p class="auth-subtitle" id="authSubtitle">Enter your phone number to continue</p>
+            
+            <!-- Step 1: Phone Entry -->
+            <div id="phoneStep">
+                <form id="phoneForm">
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="phoneInput" placeholder="+91 98765 43210" required autocomplete="tel">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="sendOtpBtn">
+                        <span id="sendOtpText">Send OTP via WhatsApp</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-4"/></svg>
+                    </button>
+                </form>
+                <p class="auth-subtitle" style="margin-top: 16px;">Or continue with SMS</p>
+            </div>
+            
+            <!-- Step 2: OTP Verification -->
+            <div id="otpStep" style="display: none;">
+                <form id="otpForm">
+                    <div class="otp-inputs" id="otpInputs"></div>
+                    <div id="otpError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary" id="verifyOtpBtn">Verify & Continue</button>
+                </form>
+                <div class="resend-timer">
+                    <span id="resendText">Resend OTP in </span><span id="resendTimer">00:30</span>
+                    <button type="button" class="resend-link" id="resendBtn" style="display: none;">Resend OTP</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Language Selection (First Time) -->
+            <div id="languageStep" style="display: none;">
+                <h2 class="auth-title">Choose your language</h2>
+                <p class="auth-subtitle">We'll show everything in your preferred language</p>
+                <div class="lang-options" id="langOptions"></div>
+                <button type="button" class="btn btn-primary" id="continueBtn" style="margin-top: 24px;">Continue</button>
+            </div>
+        </div>
+
+    <!-- Main App -->
+    <div id="appLayout" class="app-layout" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <header class="sidebar-header">
+                <div class="auth-logo">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="32" height="32" rx="8" fill="currentColor"/>
+                        <path d="M8 12h16M8 16h12M8 20h8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>Patient Portal</span>
+                </div>
+                <button class="menu-btn" id="closeSidebar" aria-label="Close menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        Dashboard
+                    </a>
+                    <a href="#appointments" class="nav-item" data-page="appointments">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Appointments
+                        <span class="nav-badge" id="apptBadge">2</span>
+                    </a>
+                    <a href="#prescriptions" class="nav-item" data-page="prescriptions">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10h-2a2 2 0 0 0-2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 7h4M10 14h4"/><path d="M18 7v4"/></svg>
+                        Prescriptions
+                    </a>
+                    <a href="#payments" class="nav-item" data-page="payments">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="16" y1="4" x2="16" y2="18"/></svg>
+                        Payments
+                    </a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a href="#profile" class="nav-item" data-page="profile">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        Profile
+                    </a>
+                    <a href="#settings" class="nav-item" data-page="settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83 1.65 1.65 0 0 0 .33-1.82l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83 1.65 1.65 0 0 0 1.82.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83"/></svg>
+                        Settings
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar" id="sidebarAvatar">PK</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebarName">Patient Kumar</div>
+                        <div class="user-role">Patient</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <div class="header-actions">
+                <button class="lang-btn" id="langBtn">
+                    <span id="currentLang">🇺🇸 English</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page active" data-page="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Upcoming Appointments</h2>
+                        <a href="#appointments" class="btn-small btn-ghost">View All</a>
+                    </div>
+                    <div class="card-body" id="upcomingAppointments">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <p>No upcoming appointments</p>
+                            <button class="btn btn-primary" onclick="navigateTo('appointments')">Book Appointment</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Quick Stats</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                            <div class="stat-card">
+                                <div class="stat-icon">📅</div>
+                                <div class="stat-num" id="statAppointments">0</div>
+                                <div class="stat-label">Upcoming</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">💊</div>
+                                <div class="stat-num" id="statPrescriptions">0</div>
+                                <div class="stat-label">Prescriptions</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">💰</div>
+                                <div class="stat-num" id="statPendingPayments">0</div>
+                                <div class="stat-label">Pending</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Prescriptions</h2>
+                        <a href="#prescriptions" class="btn-small btn-ghost">View All</a>
+                    </div>
+                    <div class="card-body" id="recentPrescriptions">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10h-2a2 2 0 0 0-2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 7h4"/><path d="M10 14h4"/></svg>
+                            <p>No prescriptions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments Page -->
+            <section id="appointments" class="page" data-page="appointments">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Appointments</h2>
+                        <button class="btn-small btn-primary" onclick="showBookModal()">Book New</button>
+                    </div>
+                    <div class="card-body" id="appointmentsList">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <p>No appointments yet</p>
+                            <button class="btn btn-primary" onclick="showBookModal()">Book Your First Appointment</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prescriptions Page -->
+            <section id="prescriptions" class="page" data-page="prescriptions">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Prescriptions</h2>
+                    </div>
+                    <div class="card-body" id="prescriptionsList">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10h-2a2 2 0 0 0-2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 7h4"/><path d="M10 14h4"/></svg>
+                            <p>No prescriptions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Payments Page -->
+            <section id="payments" class="page" data-page="payments">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Payment History</h2>
+                    </div>
+                    <div class="card-body" id="paymentsList">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="16" y1="4" x2="16" y2="18"/></svg>
+                            <p>No payment history</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Page -->
+            <section id="profile" class="page" data-page="profile">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">My Profile</h2>
+                    </div>
+                    <div class="card-body">
+                        <div style="text-align: center; margin-bottom: 24px;">
+                            <div class="avatar" id="profileAvatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 16px;">PK</div>
+                            <h3 id="profileName">Patient Kumar</h3>
+                            <p style="color: var(--text-muted);">+91 98765 43210</p>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Patient ID</span>
+                            <span class="stat-value" id="profileId">PAT-001234</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Registered</span>
+                            <span class="stat-value">Jan 15, 2024</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Language</span>
+                            <span class="stat-value" id="profileLang">English</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Clinic</span>
+                            <span class="stat-value">City Dental Studio</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 16px;">
+                    <div class="card-header"><h2 class="card-title">Edit Profile</h2></div>
+                    <div class="card-body">
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-input" id="editName" value="Patient Kumar">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-input" id="editPhone" value="+91 98765 43210">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-input" id="editEmail" placeholder="email@example.com">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Page -->
+            <section id="settings" class="page" data-page="settings">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Language</h2></div>
+                    <div class="card-body">
+                        <div class="lang-options" id="settingsLangOptions"></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 16px;">
+                    <div class="card-header"><h2 class="card-title">Notifications</h2></div>
+                    <div class="card-body">
+                        <label style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                            <span>Appointment Reminders</span>
+                            <input type="checkbox" id="notifReminders" checked style="width: 44px; height: 24px; accent-color: var(--primary);">
+                        </label>
+                        <label style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                            <span>Prescription Updates</span>
+                            <input type="checkbox" id="notifPrescriptions" checked style="width: 44px; height: 24px; accent-color: var(--primary);">
+                        </label>
+                        <label style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0;">
+                            <span>Payment Reminders</span>
+                            <input type="checkbox" id="notifPayments" checked style="width: 44px; height: 24px; accent-color: var(--primary);">
+                        </label>
+                    </div>
+                </div>
+                <div class="card" style="margin-top: 16px;">
+                    <div class="card-header"><h2 class="card-title">Danger Zone</h2></div>
+                    <div class="card-body">
+                        <button class="btn btn-danger" style="width: 100%;" onclick="logout()">Log Out</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="floating-btn" id="fab" onclick="showBookModal()" aria-label="Book Appointment">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-btn active" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></button>
+            <button class="nav-btn" data-page="appointments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Appointments</span></button>
+            <button class="floating-btn" style="position: relative; bottom: auto; right: auto; width: 56px; height: 56px; margin: 0; transform: translateY(-50%);" onclick="showBookModal()" aria-label="Book Appointment">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="nav-btn" data-page="prescriptions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10h-2a2 2 0 0 0-2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 7h4"/><path d="M10 14h4"/></svg><span>Prescriptions</span></button>
+            <button class="nav-btn" data-page="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+        </nav>
+
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+        <!-- Booking Modal -->
+        <div class="modal-overlay" id="bookingModal" aria-hidden="true">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+                <header class="modal-header">
+                    <h2 id="modalTitle">Book Appointment</h2>
+                    <button class="modal-close" onclick="closeBookingModal()" aria-label="Close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </header>
+                <div class="modal-body">
+                    <form id="bookingForm">
+                        <div class="form-group">
+                            <label class="form-label">Doctor</label>
+                            <select class="form-input" id="bookDoctor" required>
+                                <option value="">Select Doctor</option>
+                                <option value="1">Dr. Kurian - Dental</option>
+                                <option value="2">Dr. Patel - Cardiology</option>
+                                <option value="3">Dr. Sharma - Orthopedics</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-input" id="bookDate" required min="">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Time</label>
+                            <select class="form-input" id="bookTime" required>
+                                <option value="">Select Time</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reason</label>
+                            <textarea class="form-input" id="bookReason" rows="3" placeholder="Reason for visit (optional)"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 16px;">Confirm Booking</button>
+                    </form>
+                </div>
+            </div>
+
+        <style>
+            .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; display: none; }
+            .modal-overlay.active { display: flex; }
+            .modal { background: var(--card); border-radius: 20px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; }
+            @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+            .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid var(--border); }
+            .modal-header h2 { font-weight: 600; font-size: 1.1rem; }
+            .modal-close { background: none; border: none; padding: 8px; border-radius: 10px; color: var(--text-muted); cursor: pointer; }
+            .modal-body { padding: 20px; }
+        </style>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        const state = {
+            isAuthenticated: false,
+            patient: null,
+            language: 'en',
+            currentPage: 'dashboard',
+            sidebarOpen: false,
+            appointments: [],
+            prescriptions: [],
+            payments: [],
+            otpTimer: null,
+            otpTimeLeft: 30
+        };
+
+        // ==================== TRANSLATIONS ====================
+        const translations = {
+            en: {
+                welcomeBack: "Welcome back",
+                enterPhone: "Enter your phone number to continue",
+                sendOtp: "Send OTP via WhatsApp",
+                verifyOtp: "Verify & Continue",
+                otpSent: "OTP sent via WhatsApp",
+                enterOtp: "Enter the 6-digit OTP",
+                otpVerified: "OTP verified successfully",
+                invalidOtp: "Invalid OTP. Please try again.",
+                otpExpired: "OTP expired. Please request a new one.",
+                resendOtp: "Resend OTP",
+                chooseLanguage: "Choose your language",
+                continueBtn: "Continue",
+                dashboard: "Dashboard",
+                appointments: "Appointments",
+                prescriptions: "Prescriptions",
+                payments: "Payments",
+                profile: "Profile",
+                settings: "Settings",
+                upcomingAppointments: "Upcoming Appointments",
+                noAppointments: "No upcoming appointments",
+                bookAppointment: "Book Appointment",
+                myAppointments: "My Appointments",
+                myPrescriptions: "My Prescriptions",
+                myPayments: "Payment History",
+                myProfile: "My Profile",
+                settings: "Settings",
+                bookNew: "Book New",
+                bookAppointment: "Book Appointment",
+                selectDoctor: "Select Doctor",
+                selectDate: "Select Date",
+                selectTime: "Select Time",
+                reason: "Reason (optional)",
+                confirmBooking: "Confirm Booking",
+                bookingConfirmed: "Booking Confirmed!",
+                appointmentConfirmed: "Your appointment has been confirmed",
+                upcoming: "Upcoming",
+                past: "Past",
+                confirmed: "Confirmed",
+                waitlist: "Waitlist",
+                completed: "Completed",
+                cancelled: "Cancelled",
+                paid: "Paid",
+                pending: "Pending",
+                failed: "Failed",
+                prescription: "Prescription",
+                medicine: "Medicine",
+                dosage: "Dosage",
+                amount: "Amount",
+                status: "Status",
+                date: "Date",
+                time: "Time",
+                doctor: "Doctor",
+                patient: "Patient",
+                clinic: "Clinic",
+                language: "Language",
+                english: "English",
+                hindi: "Hindi",
+                tamil: "Tamil",
+                notifications: "Notifications",
+                appointmentReminders: "Appointment Reminders",
+                prescriptionUpdates: "Prescription Updates",
+                paymentReminders: "Payment Reminders",
+                logout: "Log Out",
+                saveChanges: "Save Changes",
+                editProfile: "Edit Profile",
+                patientId: "Patient ID",
+                registered: "Registered",
+                quickStats: "Quick Stats",
+                upcomingAppointments: "Upcoming Appointments",
+                recentPrescriptions: "Recent Prescriptions",
+                quickActions: "Quick Actions",
+                bookNewAppointment: "Book New Appointment",
+                viewAll: "View All",
+                noAppointments: "No appointments yet",
+                noPrescriptions: "No prescriptions yet",
+                noPayments: "No payment history",
+                bookFirst: "Book Your First Appointment",
+                bookNow: "Book Now",
+                confirm: "Confirm",
+                cancel: "Cancel",
+                save: "Save",
+                edit: "Edit",
+                delete: "Delete",
+                loading: "Loading...",
+                error: "Error",
+                success: "Success",
+                retry: "Retry",
+                close: "Close",
+                back: "Back",
+                next: "Next",
+                skip: "Skip",
+                done: "Done"
+            },
+            hi: {
+                welcomeBack: "वापसी पर स्वागत है",
+                enterPhone: "जारी रखने के लिए अपना फोन नंबर दर्ज करें",
+                sendOtp: "व्हाट्सएप के जरिए OTP भेजें",
+                verifyOtp: "OTP सत्यापित करें और जारी रखें",
+                otpSent: "व्हाट्सएप के जरिए OTP भेजा गया",
+                enterOtp: "6-अंकों का OTP दर्ज करें",
+                otpVerified: "OTP सफलतापूर्वक सत्यापित",
+                invalidOtp: "गलत OTP। कृपया पुनः प्रयास करें।",
+                otpExpired: "OTP समाप्त हो गया। कृपया नया अनुरोध करें।",
+                resendOtp: "OTP पुनः भेजें",
+                chooseLanguage: "अपनी भाषा चुनें",
+                continueBtn: "जारी रखें",
+                dashboard: "डैशबोर्ड",
+                appointments: "अपॉइंटमेंट्स",
+                prescriptions: "नुस्खे",
+                payments: "भुगतान",
+                profile: "प्रोफाइल",
+                settings: "सेटिंग्स",
+                upcomingAppointments: "आगामी अपॉइंटमेंट्स",
+                noAppointments: "कोई आगामी अपॉइंटमेंट नहीं",
+                bookAppointment: "अपॉइंटमेंट बुक करें",
+                myAppointments: "मेरे अपॉइंटमेंट्स",
+                myPrescriptions: "मेरे नुस्खे",
+                myPayments: "भुगतान इतिहास",
+                myProfile: "मेरा प्रोफाइल",
+                settings: "सेटिंग्स",
+                bookNew: "नया बुक करें",
+                bookAppointment: "अपॉइंटमेंट बुक करें",
+                selectDoctor: "डॉक्टर चुनें",
+                selectDate: "तारीख चुनें",
+                selectTime: "समय चुनें",
+                reason: "कारण (वैकल्पिक)",
+                confirmBooking: "बुकिंग पुष्टि करें",
+                bookingConfirmed: "बुकिंग पुष्टि हुई!",
+                appointmentConfirmed: "आपका अपॉइंटमेंट पुष्टि हो गया है",
+                upcoming: "आगामी",
+                past: "पिछले",
+                confirmed: "पुष्टि",
+                waitlist: "वेटलिस्ट",
+                completed: "पूर्ण",
+                cancelled: "रद्द",
+                paid: "भुगतान",
+                pending: "लंबित",
+                failed: "विफल",
+                prescription: "नुस्खा",
+                medicine: "दवा",
+                dosage: "खुराक",
+                amount: "राशि",
+                status: "स्थिति",
+                date: "तारीख",
+                time: "समय",
+                doctor: "डॉक्टर",
+                patient: "मरीज़",
+                clinic: "क्लिनिक",
+                language: "भाषा",
+                english: "अंग्रेज़ी",
+                hindi: "हिंदी",
+                tamil: "तमिल",
+                notifications: "सूचनाएं",
+                appointmentReminders: "अपॉइंटमेंट रिमाइंडर",
+                prescriptionUpdates: "नुस्खा अपडेट्स",
+                paymentReminders: "भुगतान रिमाइंडर",
+                logout: "लॉग आउट",
+                saveChanges: "बदलाव सहेजें",
+                editProfile: "प्रोफाइल संपादित करें",
+                patientId: "मरीज़ ID",
+                registered: "पंजीकृत",
+                quickStats: "त्वरित आँकड़े",
+                upcomingAppointments: "आगामी अपॉइंटमेंट्स",
+                recentPrescriptions: "हाल के नुस्खे",
+                quickActions: "त्वरित कार्य",
+                bookNewAppointment: "नया अपॉइंटमेंट बुक करें",
+                viewAll: "सभी देखें",
+                noAppointments: "कोई अपॉइंटमेंट नहीं",
+                noPrescriptions: "कोई नुस्खे नहीं",
+                noPayments: "कोई भुगतान इतिहास नहीं",
+                bookFirst: "पहला अपॉइंटमेंट बुक करें",
+                bookNow: "अभी बुक करें",
+                confirm: "पुष्टि करें",
+                cancel: "रद्द करें",
+                save: "सहेजें",
+                edit: "संपादित करें",
+                delete: "हटाएं",
+                loading: "लोड हो रहा है...",
+                error: "त्रुटि",
+                success: "सफलता",
+                retry: "पुनः प्रयास",
+                close: "बंद करें",
+                back: "वापस",
+                next: "आगे",
+                skip: "छोड़ें",
+                done: "हो गया"
+            },
+            ta: {
+                welcomeBack: "மீண்டும் வாருங்கள்",
+                enterPhone: "தொடர பண номерை உள்ளிடவும்",
+                sendOtp: "Whatsapp மூலம் OTP அனுப்பு",
+                verifyOtp: "OTP சரிபார்த்து தொடரவும்",
+                otpSent: "Whatsapp மூலம் OTP அனுப்பியுள்ளோம்",
+                enterOtp: "6-இலக்கமklı OTP ஐ உள்ளிடவும்",
+                otpVerified: "OTP வெற்றிகரமாக சரிபார்க்கப்பட்டது",
+                invalidOtp: "தவறான OTP. மீண்டும் முயற்சிக்கவும்.",
+                otpExpired: "OTP காலாவதியானது. புதியவை கோரவும்.",
+                resendOtp: "OTP மீண்டும் அனுப்பு",
+                chooseLanguage: "உங்கள் மொழியைத் தேர்வு செய்யவும்",
+                continueBtn: "தொடரவும்",
+                dashboard: "டாஷ்போர்டு",
+                appointments: "நியமனங்கள்",
+                prescriptions: "மருந்து ضابطه",
+                payments: "செலவுகள்",
+                profile: "சுயவிவரம்",
+                settings: "அமைப்புகள்",
+                upcomingAppointments: "ஆவணிய நியமனங்கள்",
+                noAppointments: "நியமனங்கள் இல்லை",
+                bookAppointment: "நியமனம் புக் செய்",
+                myAppointments: "என் நியமனங்கள்",
+                myPrescriptions: "என் மருந்து ضابطே",
+                myPayments: "என் செலவு வரலாறு",
+                myProfile: "என் சுயவிவரம்",
+                settings: "அமைப்புகள்",
+                bookNew: "புதியவை புக் செய்",
+                bookAppointment: "நியமனம் புக் செய்",
+                selectDoctor: "மருத்துவரைத் தேர்வு செய்",
+                selectDate: "தேதியைத் தேர்வு செய்",
+                selectTime: "நேரத்தைத் தேர்வு செய்",
+                reason: "காரணம் (விருப்பம்)",
+                confirmBooking: "புக் செய்ய உறுதி செய்",
+                bookingConfirmed: "புக் செய்யப்பட்டது!",
+                appointmentConfirmed: "உங்கள் நியமனம் உறுதிபடுத்தப்பட்டது",
+                upcoming: "ஆவணிய",
+                past: "முந்தைய",
+                confirmed: "உறுதிப்படுத்தப்பட்டது",
+                waitlist: "காத்திருப்பு பட்டியல்",
+                completed: "முடிந்தது",
+                cancelled: "ரத்து செய்யப்பட்டது",
+                paid: "செலுத்தப்பட்டது",
+                pending: "நிலுவையில்",
+                failed: "தோல்வி",
+                prescription: "மருந்து ضابطே",
+                medicine: "மருந்து",
+                dosage: "அளவு",
+                amount: "தொகை",
+                status: "நிலை",
+                date: "தேதி",
+                time: "நேரம்",
+                doctor: "மருத்துவர்",
+                patient: "நோயாளி",
+                clinic: "கிளின்ிக்",
+                language: "மொழி",
+                english: "ஆங்கிலம்",
+                hindi: "இந்தி",
+                tamil: "தமிழ்",
+                notifications: "அறிவிப்புகள்",
+                appointmentReminders: "நியமனம் நினைவூட்டல்கள்",
+                prescriptionUpdates: "மருந்து ضابطே புதுப்பிப்புகள்",
+                paymentReminders: "செலவு நினைவூட்டல்கள்",
+                logout: "வெளியேறு",
+                saveChanges: "மாற்றங்களை சேமி",
+                editProfile: "சுயவிவரத்தைத் திருத்து",
+                patientId: "நோயாளி ID",
+                registered: "பதிவு செய்யப்பட்டது",
+                quickStats: "விரைவு புள்ளிவிவரங்கள்",
+                upcomingAppointments: "ஆவணிய நியமனங்கள்",
+                recentPrescriptions: "அணுக்கால மருந்து ضابطே",
+                quickActions: "விரைவு நடவடிக்கைகள்",
+                bookNewAppointment: "புதிய நியமனம் புக் செய்",
+                viewAll: "அனைத்தையும் காண்க",
+                noAppointments: "நியமனங்கள் இல்லை",
+                noPrescriptions: "மருந்து ضابطே இல்லை",
+                noPayments: "செலவு வரலாறு இல்லை",
+                bookFirst: "முதல் நியமனம் புக் செய்",
+                bookNow: "இப்போது புக் செய்",
+                confirm: "உறுதிப்படுத்து",
+                cancel: "ரத்து செய்",
+                save: "சேமி",
+                edit: "திருத்து",
+                delete: "அழி",
+                loading: "ஏற்றுகிறது...",
+                error: "பிழை",
+                success: "வெற்றி",
+                retry: "மீண்டும் முயற்சி",
+                close: "மூடு",
+                back: "முன்னேறு",
+                next: "அடுத்தது",
+                skip: "வலியேறு",
+                done: "முடிந்தது"
+            }
+        };
+
+        // ==================== DOM ELEMENTS ====================
+        const els = {
+            // Auth
+            authPage: document.getElementById('authPage'),
+            appLayout: document.getElementById('appLayout'),
+            phoneStep: document.getElementById('phoneStep'),
+            otpStep: document.getElementById('otpStep'),
+            languageStep: document.getElementById('languageStep'),
+            phoneForm: document.getElementById('phoneForm'),
+            otpForm: document.getElementById('otpForm'),
+            phoneInput: document.getElementById('phoneInput'),
+            sendOtpBtn: document.getElementById('sendOtpBtn'),
+            sendOtpText: document.getElementById('sendOtpText'),
+            otpInputs: document.getElementById('otpInputs'),
+            otpError: document.getElementById('otpError'),
+            otpForm: document.getElementById('otpForm'),
+            verifyOtpBtn: document.getElementById('verifyOtpBtn'),
+            resendTimer: document.getElementById('resendTimer'),
+            resendBtn: document.getElementById('resendBtn'),
+            resendText: document.getElementById('resendText'),
+            languageStep: document.getElementById('languageStep'),
+            langOptions: document.getElementById('langOptions'),
+            continueBtn: document.getElementById('continueBtn'),
+            authTitle: document.getElementById('authTitle'),
+            authSubtitle: document.getElementById('authSubtitle'),
+            
+            // App
+            appLayout: document.getElementById('appLayout'),
+            sidebar: document.getElementById('sidebar'),
+            sidebarOverlay: document.getElementById('sidebarOverlay'),
+            menuBtn: document.getElementById('menuBtn'),
+            closeSidebar: document.getElementById('closeSidebar'),
+            pageTitle: document.getElementById('pageTitle'),
+            langBtn: document.getElementById('langBtn'),
+            currentLang: document.getElementById('currentLang'),
+            menuBtn: document.getElementById('menuBtn'),
+            closeSidebar: document.getElementById('closeSidebar'),
+            pageTitle: document.getElementById('pageTitle'),
+            langBtn: document.getElementById('langBtn'),
+            currentLang: document.getElementById('currentLang'),
+            sidebarName: document.getElementById('sidebarName'),
+            sidebarAvatar: document.getElementById('sidebarAvatar'),
+            profileName: document.getElementById('profileName'),
+            profileAvatar: document.getElementById('profileAvatar'),
+            profileId: document.getElementById('profileId'),
+            profileLang: document.getElementById('profileLang'),
+            profileForm: document.getElementById('profileForm'),
+            editName: document.getElementById('editName'),
+            editPhone: document.getElementById('editPhone'),
+            editEmail: document.getElementById('editEmail'),
+            settingsLangOptions: document.getElementById('settingsLangOptions'),
+            langOptions: document.getElementById('langOptions'),
+            continueBtn: document.getElementById('continueBtn'),
+            langBtn: document.getElementById('langBtn'),
+            langDropdown: document.getElementById('langDropdown'),
+            langSelector: document.getElementById('langSelector'),
+            langBtn: document.getElementById('langBtn'),
+            currentLang: document.getElementById('currentLang'),
+            langOptions: document.getElementById('langOptions'),
+            continueBtn: document.getElementById('continueBtn'),
+            authTitle: document.getElementById('authTitle'),
+            authSubtitle: document.getElementById('authSubtitle'),
+            
+            // Pages
+            dashboard: document.getElementById('dashboard'),
+            appointments: document.getElementById('appointments'),
+            prescriptions: document.getElementById('prescriptions'),
+            payments: document.getElementById('payments'),
+            profile: document.getElementById('profile'),
+            settings: document.getElementById('settings'),
+            mainContent: document.getElementById('mainContent'),
+            
+            // Content
+            upcomingAppointments: document.getElementById('upcomingAppointments'),
+            recentPrescriptions: document.getElementById('recentPrescriptions'),
+            prescriptionsList: document.getElementById('prescriptionsList'),
+            paymentsList: document.getElementById('paymentsList'),
+            appointmentsList: document.getElementById('appointmentsList'),
+            profileName: document.getElementById('profileName'),
+            profileAvatar: document.getElementById('profileAvatar'),
+            profileId: document.getElementById('profileId'),
+            profileLang: document.getElementById('profileLang'),
+            sidebarName: document.getElementById('sidebarName'),
+            sidebarAvatar: document.getElementById('sidebarAvatar'),
+            statAppointments: document.getElementById('statAppointments'),
+            statPrescriptions: document.getElementById('statPrescriptions'),
+            statPendingPayments: document.getElementById('statPendingPayments'),
+            statPendingPayments: document.getElementById('statPendingPayments'),
+            upcomingAppointments: document.getElementById('upcomingAppointments'),
+            appointmentsList: document.getElementById('appointmentsList'),
+            prescriptionsList: document.getElementById('prescriptionsList'),
+            paymentsList: document.getElementById('paymentsList'),
+            sidebarName: document.getElementById('sidebarName'),
+            sidebarAvatar: document.getElementById('sidebarAvatar'),
+            profileName: document.getElementById('profileName'),
+            profileAvatar: document.getElementById('profileAvatar'),
+            profileId: document.getElementById('profileId'),
+            profileLang: document.getElementById('profileLang'),
+            statAppointments: document.getElementById('statAppointments'),
+            statPrescriptions: document.getElementById('statPrescriptions'),
+            statPendingPayments: document.getElementById('statPendingPayments'),
+            bookBtn: document.getElementById('bookBtn'),
+            fab: document.getElementById('fab'),
+            bookingModal: document.getElementById('bookingModal'),
+            bookingForm: document.getElementById('bookingForm'),
+            bookDoctor: document.getElementById('bookDoctor'),
+            bookDate: document.getElementById('bookDate'),
+            bookTime: document.getElementById('bookTime'),
+            bookReason: document.getElementById('bookReason'),
+            
+            // Navigation
+            navBtns: document.querySelectorAll('.nav-btn[data-page]'),
+            sidebarNavItems: document.querySelectorAll('.nav-item[data-page]'),
+            
+            // Auth
+            phoneForm: document.getElementById('phoneForm'),
+            otpForm: document.getElementById('otpForm'),
+            phoneInput: document.getElementById('phoneInput'),
+            sendOtpBtn: document.getElementById('sendOtpBtn'),
+            sendOtpText: document.getElementById('sendOtpText'),
+            otpInputs: document.getElementById('otpInputs'),
+            otpError: document.getElementById('otpError'),
+            otpForm: document.getElementById('otpForm'),
+            verifyOtpBtn: document.getElementById('verifyOtpBtn'),
+            resendTimer: document.getElementById('resendTimer'),
+            resendBtn: document.getElementById('resendBtn'),
+            resendText: document.getElementById('resendText'),
+            languageStep: document.getElementById('languageStep'),
+            langOptions: document.getElementById('langOptions'),
+            continueBtn: document.getElementById('continueBtn'),
+            authTitle: document.getElementById('authTitle'),
+            authSubtitle: document.getElementById('authSubtitle'),
+            
+            // Content
+            upcomingAppointments: document.getElementById('upcomingAppointments'),
+            recentPrescriptions: document.getElementById('recentPrescriptions'),
+            prescriptionsList: document.getElementById('prescriptionsList'),
+            paymentsList: document.getElementById('paymentsList'),
+            appointmentsList: document.getElementById('appointmentsList'),
+            profileName: document.getElementById('profileName'),
+            profileAvatar: document.getElementById('profileAvatar'),
+            profileId: document.getElementById('profileId'),
+            profileLang: document.getElementById('profileLang'),
+            sidebarName: document.getElementById('sidebarName'),
+            sidebarAvatar: document.getElementById('sidebarAvatar'),
+            statAppointments: document.getElementById('statAppointments'),
+            statPrescriptions: document.getElementById('statPrescriptions'),
+            statPendingPayments: document.getElementById('statPendingPayments'),
+            bookingModal: document.getElementById('bookingModal'),
+            bookingForm: document.getElementById('bookingForm'),
+            bookDoctor: document.getElementById('bookDoctor'),
+            bookDate: document.getElementById('bookDate'),
+            bookTime: document.getElementById('bookTime'),
+            bookReason: document.getElementById('bookReason'),
+            navBtns: document.querySelectorAll('.nav-btn[data-page]'),
+            sidebarNavItems: document.querySelectorAll('.nav-item[data-page]'),
+            menuBtn: document.getElementById('menuBtn'),
+            closeSidebar: document.getElementById('closeSidebar'),
+            pageTitle: document.getElementById('pageTitle'),
+            langBtn: document.getElementById('langBtn'),
+            currentLang: document.getElementById('currentLang'),
+            sidebarOverlay: document.getElementById('sidebarOverlay'),
+            bookingModal: document.getElementById('bookingModal'),
+            bookingForm: document.getElementById('bookingForm'),
+            bookDoctor: document.getElementById('bookDoctor'),
+            bookDate: document.getElementById('bookDate'),
+            bookTime: document.getElementById('bookTime'),
+            bookReason: document.getElementById('bookReason'),
+            navBtns: document.querySelectorAll('.nav-btn[data-page]'),
+            sidebarNavItems: document.querySelectorAll('.nav-item[data-page]'),
+            fab: document.getElementById('fab'),
+            sidebarOverlay: document.getElementById('sidebarOverlay'),
+            bookingModal: document.getElementById('bookingModal'),
+            bookingForm: document.getElementById('bookingForm'),
+            bookDoctor: document.getElementById('bookDoctor'),
+            bookDate: document.getElementById('bookDate'),
+            bookTime: document.getElementById('bookTime'),
+            bookReason: document.getElementById('bookReason'),
+            navBtns: document.querySelectorAll('.nav-btn[data-page]'),
+            sidebarNavItems: document.querySelectorAll('.nav-item[data-page]')
+        };
+
+        // ==================== HELPER FUNCTIONS ====================
+        function t(key) {
+            return translations[state.language]?.[key] || translations.en[key];
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+                background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)'};
+                color: white; padding: 14px 24px; border-radius: 12px;
+                font-weight: 500; z-index: 2000; animation: slideUp 0.3s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideUp 0.3s ease reverse'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function navigateTo(page) {
+            state.currentPage = page;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            
+            const pageEl = document.getElementById(page);
+            if (pageEl) pageEl.classList.add('active');
+            
+            document.querySelectorAll(`[data-page="${page}"]`).forEach(el => el.classList.add('active'));
+            
+            document.querySelectorAll('.page-title, #pageTitle').forEach(el => {
+                if (el.id === 'pageTitle') el.textContent = t(page) || page;
+            });
+            
+            // Update sidebar
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+            
+            // Close sidebar on mobile
+            state.sidebarOpen = false;
+            state.sidebar.classList.remove('open');
+            state.sidebarOverlay.classList.remove('active');
+            
+            // Load page data
+            loadPageData(page);
+        }
+
+        function loadPageData(page) {
+            switch (page) {
+                case 'dashboard': renderDashboard(); break;
+                case 'appointments': renderAppointments(); break;
+                case 'prescriptions': renderPrescriptions(); break;
+                case 'payments': renderPayments(); break;
+                case 'profile': renderProfile(); break;
+            }
+        }
+
+        function renderDashboard() {
+            // Stats
+            const stats = { appointments: 3, prescriptions: 2, pendingPayments: 1 };
+            document.getElementById('statAppointments').textContent = stats.appointments;
+            document.getElementById('statPrescriptions').textContent = stats.prescriptions;
+            document.getElementById('statPendingPayments').textContent = stats.pendingPayments;
+            
+            // Upcoming appointments
+            const upcoming = [
+                { id: 1, time: '10:00', doctor: 'Dr. Kurian', type: 'Consultation', status: 'confirmed', date: '2024-01-15' },
+                { id: 2, time: '14:30', doctor: 'Dr. Patel', type: 'Follow-up', status: 'confirmed', date: '2024-01-16' },
+                { id: 3, time: '10:30', doctor: 'Dr. Sharma', type: 'Consultation', status: 'waitlist', date: '2024-01-17' }
+            ];
+            renderAppointmentsList('upcomingAppointments', upcoming);
+            
+            // Recent prescriptions
+            const recent = [
+                { id: 1, doctor: 'Dr. Kurian', date: '2024-01-10', medicines: ['Amoxicillin 500mg', 'Ibuprofen 400mg'] },
+                { id: 2, doctor: 'Dr. Patel', date: '2024-01-05', medicines: ['Metoprolol 50mg'] }
+            ];
+            renderPrescriptionsList('recentPrescriptions', recent);
+        }
+
+        function renderAppointments() {
+            const all = [
+                { id: 1, date: '2024-01-15', time: '10:00', doctor: 'Dr. Kurian', type: 'Consultation', status: 'confirmed' },
+                { id: 2, date: '2024-01-16', time: '14:30', doctor: 'Dr. Patel', type: 'Follow-up', status: 'confirmed' },
+                { id: 3, date: '2024-01-17', time: '10:30', doctor: 'Dr. Sharma', type: 'Consultation', status: 'waitlist' },
+                { id: 4, date: '2024-01-10', time: '09:00', doctor: 'Dr. Kurian', type: 'Consultation', status: 'completed' },
+                { id: 5, date: '2024-01-08', time: '11:00', doctor: 'Dr. Patel', type: 'Follow-up', status: 'cancelled' }
+            ];
+            renderAppointmentsList('appointmentsList', all);
+        }
+
+        function renderPrescriptions() {
+            const list = [
+                { id: 1, doctor: 'Dr. Kurian', date: '2024-01-10', medicines: [{ name: 'Amoxicillin 500mg', dosage: '1 tablet 3x daily for 7 days' }, { name: 'Ibuprofen 400mg', dosage: '1 tablet 3x daily for 5 days' }] },
+                { id: 2, doctor: 'Dr. Patel', date: '2024-01-05', medicines: [{ name: 'Metoprolol 50mg', dosage: '1 tablet 2x daily' }] }
+            ];
+            renderPrescriptionsList('prescriptionsList', list);
+        }
+
+        function renderPayments() {
+            const list = [
+                { id: 1, date: '2024-01-10', amount: 1500, status: 'paid', doctor: 'Dr. Kurian' },
+                { id: 2, date: '2024-01-05', amount: 2000, status: 'paid', doctor: 'Dr. Patel' },
+                { id: 3, date: '2024-01-15', amount: 1500, status: 'pending', doctor: 'Dr. Sharma' }
+            ];
+            renderPaymentsList('paymentsList', list);
+        }
+
+        function renderProfile() {
+            // Profile data already in HTML
+        }
+
+        function renderAppointmentsList(containerId, appointments) {
+            const container = document.getElementById(containerId);
+            if (!appointments.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <p>${t('noAppointments')}</p>
+                        <button class="btn btn-primary" onclick="showBookModal()">${t('bookAppointment')}</button>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = appointments.map(appt => `
+                <div class="appointment-card">
+                    <div class="appt-time">${appt.time}</div>
+                    <div class="appt-info">
+                        <div class="appt-name">${appt.doctor}</div>
+                        <div class="appt-details">
+                            <span>${appt.type}</span>
+                            <span>${appt.date}</span>
+                        </div>
+                    </div>
+                    <span class="appt-status status-${appt.status}">${t(appt.status)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderPrescriptionsList(containerId, prescriptions) {
+            const container = document.getElementById(containerId);
+            if (!prescriptions.length) {
+                container.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10h-2a2 2 0 0 0-2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M10 7h4"/><path d="M10 14h4"/></svg><p>${t('noPrescriptions')}</p></div>`;
+                return;
+            }
+            container.innerHTML = prescriptions.map(p => `
+                <div class="prescription-card">
+                    <div class="prescription-header">
+                        <div>
+                            <div class="prescription-doctor">${p.doctor}</div>
+                            <div class="prescription-date">${formatDate(p.date)}</div>
+                        </div>
+                    </div>
+                    <div class="medicine-list">
+                        ${p.medicines.map(m => `
+                            <div class="medicine-item">
+                                <span class="medicine-name">${m.name}</span>
+                                <span class="medicine-dosage">${m.dosage}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPaymentsList(containerId, payments) {
+            const container = document.getElementById(containerId);
+            if (!payments.length) {
+                container.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="16" y1="4" x2="16" y2="18"/></svg><p>${t('noPayments')}</p></div>`;
+                return;
+            }
+            container.innerHTML = payments.map(p => `
+                <div class="payment-card">
+                    <div class="payment-header">
+                        <div>
+                            <div style="font-weight: 600;">${p.doctor}</div>
+                            <div class="prescription-date">${formatDate(p.date)}</div>
+                        </div>
+                        <div>
+                            <div class="payment-amount">₹${p.amount.toLocaleString()}</div>
+                            <span class="payment-status status-${p.status}">${t(p.status)}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== BOOKING MODAL ====================
+        function showBookModal() {
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookDate').min = today;
+            document.getElementById('bookDate').value = today;
+            document.getElementById('bookingModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+            document.body.style.overflow = '';
+            document.getElementById('bookingForm').reset();
+        }
+
+        // Generate time slots
+        function generateTimeSlots() {
+            const select = document.getElementById('bookTime');
+            select.innerHTML = '<option value="">Select Time</option>';
+            const slots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'];
+            slots.forEach(slot => {
+                const opt = document.createElement('option');
+                opt.value = slot;
+                opt.textContent = formatTime(slot);
+                select.appendChild(opt);
+            });
+        }
+
+        function formatTime(time24) {
+            const [h, m] = time24.split(':');
+            const hour = parseInt(h);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 || 12;
+            return `${hour12}:${m} ${ampm}`;
+        }
+
+        // ==================== AUTH FLOW ====================
+        async function sendOTP() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            if (!phone) { showToast(t('error'), 'error'); return; }
+            
+            document.getElementById('sendOtpBtn').disabled = true;
+            document.getElementById('sendOtpText').textContent = t('loading');
+            
+            // Simulate API call
+            await new Promise(r => setTimeout(r, 1000));
+            
+            // Create OTP inputs
+            createOTPInputs();
+            showOTPStep();
+            startOTPTimer();
+            showToast(t('otpSent'), 'success');
+        }
+
+        function createOTPInputs() {
+            const container = document.getElementById('otpInputs');
+            container.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'otp-input';
+                input.maxLength = 1;
+                input.inputMode = 'numeric';
+                input.dataset.index = i;
+                input.addEventListener('input', handleOTPInput);
+                input.addEventListener('keydown', handleOTPKeydown);
+                container.appendChild(input);
+            }
+            container.querySelector('input')?.focus();
+        }
+
+        function handleOTPInput(e) {
+            const input = e.target;
+            if (input.value.length === 1) {
+                const next = input.parentElement.querySelector(`[data-index="${parseInt(input.dataset.index) + 1}"]`);
+                if (next) next.focus();
+                checkOTPComplete();
+            }
+            input.value = input.value.replace(/[^0-9]/g, '');
+        }
+
+        function handleOTPKeydown(e) {
+            if (e.key === 'Backspace' && !e.target.value) {
+                const prev = e.target.parentElement.querySelector(`[data-index="${parseInt(e.target.dataset.index) - 1}"]`);
+                if (prev) prev.focus();
+            }
+        }
+
+        function checkOTPComplete() {
+            const inputs = document.querySelectorAll('#otpInputs input');
+            const otp = Array.from(inputs).map(i => i.value).join('');
+            if (otp.length === 6) {
+                verifyOTP(otp);
+            }
+        }
+
+        async function verifyOTP(otp) {
+            document.getElementById('verifyOtpBtn').disabled = true;
+            document.getElementById('verifyOtpBtn').textContent = t('loading');
+            
+            await new Promise(r => setTimeout(r, 1000)); // Simulate API
+            
+            // Simulate success
+            state.isAuthenticated = true;
+            state.patient = { id: 'PAT-001234', name: 'Patient Kumar', phone: '+91 98765 43210', language: 'en' };
+            
+            // Check if first time user (needs language selection)
+            const isFirstTime = !localStorage.getItem('languageSelected');
+            if (isFirstTime) {
+                showLanguageStep();
+            } else {
+                showApp();
+            }
+        }
+
+        function showOTPStep() {
+            document.getElementById('phoneStep').style.display = 'none';
+            document.getElementById('otpStep').style.display = 'block';
+            document.getElementById('authTitle').textContent = t('enterOtp');
+            document.getElementById('authSubtitle').textContent = t('otpSent');
+        }
+
+        function showLanguageStep() {
+            document.getElementById('otpStep').style.display = 'none';
+            document.getElementById('languageStep').style.display = 'block';
+            document.getElementById('authTitle').textContent = t('chooseLanguage');
+            document.getElementById('authSubtitle').textContent = 'We\'ll show everything in your preferred language';
+            renderLanguageOptions();
+        }
+
+        function renderLanguageOptions() {
+            const container = document.getElementById('langOptions');
+            const languages = [
+                { code: 'en', name: 'English', flag: '🇺🇸' },
+                { code: 'hi', name: 'हिंदी (Hindi)', flag: '🇮🇳' },
+                { code: 'ta', name: 'தமிழ் (Tamil)', flag: '🇮🇳' }
+            ];
+            container.innerHTML = languages.map(lang => `
+                <button type="button" class="lang-option" data-lang="${lang.code}" style="
+                    display: flex; align-items: center; gap: 12px; width: 100%;
+                    padding: 16px; border: 2px solid var(--border); border-radius: 12px;
+                    background: var(--card); text-align: left; cursor: pointer;
+                    transition: all 0.2s; font-size: 1rem;
+                " onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+                    <span style="font-size: 1.5rem;">${lang.flag}</span>
+                    <span>${lang.name}</span>
+                </button>
+            `).join('');
+            container.querySelectorAll('.lang-option').forEach(btn => {
+                btn.addEventListener('click', () => selectLanguage(btn.dataset.lang));
+            });
+        }
+
+        function selectLanguage(lang) {
+            state.language = lang;
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.style.borderColor = btn.dataset.lang === lang ? 'var(--primary)' : 'var(--border)';
+                btn.style.background = btn.dataset.lang === lang ? 'var(--primary)15' : 'var(--card)';
+            });
+        }
+
+        function completeLanguageSelection() {
+            localStorage.setItem('language', state.language);
+            localStorage.setItem('languageSelected', 'true');
+            showApp();
+        }
+
+        function showApp() {
+            document.getElementById('authPage').style.display = 'none';
+            document.getElementById('appLayout').style.display = 'flex';
+            state.isAuthenticated = true;
+            applyLanguage();
+            renderDashboard();
+            generateTimeSlots();
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = state.language;
+            // Update all text content
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.dataset.i18n;
+                if (translations[state.language]?.[key]) el.textContent = translations[state.language][key];
+            });
+            // Update specific elements
+            document.querySelectorAll('[data-i18n-key]').forEach(el => {
+                const key = el.dataset.i18nKey;
+                if (translations[state.language]?.[key]) el.textContent = translations[state.language][key];
+            });
+        }
+
+        // ==================== OTP TIMER ====================
+        function startOTPTimer() {
+            state.otpTimeLeft = 30;
+            updateOTPTimer();
+            state.otpTimer = setInterval(() => {
+                state.otpTimeLeft--;
+                updateOTPTimer();
+                if (state.otpTimeLeft <= 0) {
+                    clearInterval(state.otpTimer);
+                    document.getElementById('resendBtn').style.display = 'inline';
+                    document.getElementById('resendText').style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        function updateOTPTimer() {
+            const mins = Math.floor(state.otpTimeLeft / 60).toString().padStart(2, '0');
+            const secs = (state.otpTimeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('resendTimer').textContent = `${mins}:${secs}`;
+        }
+
+        function resendOTP() {
+            clearInterval(state.otpTimer);
+            sendOTP();
+        }
+
+        // ==================== SIDEBAR & NAVIGATION ====================
+        function toggleSidebar() {
+            state.sidebarOpen = !state.sidebarOpen;
+            state.sidebar.classList.toggle('open', state.sidebarOpen);
+            document.getElementById('sidebarOverlay').classList.toggle('active', state.sidebarOpen);
+        }
+
+        function navigateTo(page) {
+            state.currentPage = page;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            
+            const pageEl = document.getElementById(page);
+            if (pageEl) pageEl.classList.add('active');
+            
+            document.querySelectorAll(`[data-page="${page}"]`).forEach(el => el.classList.add('active'));
+            
+            document.getElementById('pageTitle').textContent = t(page) || page;
+            
+            // Update sidebar
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+            
+            // Close sidebar on mobile
+            state.sidebarOpen = false;
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+            
+            loadPageData(page);
+        }
+
+        // Bottom nav
+        document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+        });
+
+        // Sidebar nav
+        document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo(item.dataset.page);
+            });
+        });
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('phoneForm')?.addEventListener('submit', e => { e.preventDefault(); sendOTP(); });
+        document.getElementById('otpForm')?.addEventListener('submit', e => { e.preventDefault(); });
+        document.getElementById('bookingForm')?.addEventListener('submit', e => { e.preventDefault(); handleBooking(); });
+        document.getElementById('profileForm')?.addEventListener('submit', e => { e.preventDefault(); saveProfile(); });
+        document.getElementById('continueBtn')?.addEventListener('click', completeLanguageSelection);
+        document.getElementById('resendBtn')?.addEventListener('click', resendOTP);
+        document.getElementById('menuBtn')?.addEventListener('click', toggleSidebar);
+        document.getElementById('closeSidebar')?.addEventListener('click', toggleSidebar);
+        document.getElementById('sidebarOverlay')?.addEventListener('click', toggleSidebar);
+        document.getElementById('langBtn')?.addEventListener('click', () => {
+            document.getElementById('langDropdown')?.classList.toggle('open');
+        });
+        document.getElementById('closeSidebar')?.addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        });
+
+        // Close dropdowns on outside click
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#langBtn') && !e.target.closest('#langDropdown')) {
+                document.getElementById('langDropdown')?.classList.remove('open');
+            }
+        });
+
+        // Bottom nav
+        document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+        });
+
+        // ==================== BOOKING ====================
+        function handleBooking() {
+            const formData = {
+                doctorId: document.getElementById('bookDoctor').value,
+                date: document.getElementById('bookDate').value,
+                time: document.getElementById('bookTime').value,
+                reason: document.getElementById('bookReason').value
+            };
+            
+            if (!formData.doctorId || !formData.date || !formData.time) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+            
+            showToast('Booking confirmed!', 'success');
+            closeBookingModal();
+            renderDashboard();
+        }
+
+        function generateTimeSlots() {
+            const select = document.getElementById('bookTime');
+            const slots = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'];
+            select.innerHTML = '<option value="">Select Time</option>' + slots.map(s => `<option value="${s}">${formatTime(s)}</option>`).join('');
+        }
+
+        function formatTime(time24) {
+            const [h, m] = time24.split(':');
+            const hour = parseInt(h);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 || 12;
+            return `${hour12}:${m} ${ampm}`;
+        }
+
+        // ==================== PROFILE ====================
+        function saveProfile() {
+            showToast('Profile saved', 'success');
+        }
+
+        // ==================== UTILITIES ====================
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.style.cssText = `position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)'}; color: white; padding: 14px 24px; border-radius: 12px; font-weight: 500; z-index: 2000; animation: slideUp 0.3s ease;`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideUp 0.3s ease reverse'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        // ==================== INIT ====================
+        function init() {
+            // Check if already authenticated
+            const savedLang = localStorage.getItem('language') || 'en';
+            state.language = savedLang;
+            
+            // Check if user is "logged in" (simulated)
+            const isLoggedIn = localStorage.getItem('patientLoggedIn') === 'true';
+            if (isLoggedIn) {
+                state.isAuthenticated = true;
+                state.patient = { id: 'PAT-001234', name: 'Patient Kumar', phone: '+91 98765 43210', language: savedLang };
+                document.getElementById('authPage').style.display = 'none';
+                document.getElementById('appLayout').style.display = 'flex';
+                state.isAuthenticated = true;
+                applyLanguage();
+                renderDashboard();
+                generateTimeSlots();
+            } else {
+                // Show auth page
+                document.getElementById('authPage').style.display = 'flex';
+                document.getElementById('appLayout').style.display = 'none';
+                document.getElementById('phoneStep').style.display = 'block';
+                document.getElementById('otpStep').style.display = 'none';
+                document.getElementById('languageStep').style.display = 'none';
+            }
+            
+            // Set min date for booking
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookDate').min = today;
+            document.getElementById('bookDate').value = today;
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
