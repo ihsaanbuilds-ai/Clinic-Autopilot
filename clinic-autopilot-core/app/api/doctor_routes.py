@@ -773,3 +773,315 @@ async def track_review_submit(
     await send_whatsapp_message(phone, message, clinic_id=clinic_id)
     
     return {"success": True, "message": "Review submission tracked, thank you sent"}
+
+# ==================== ANALYTICS ====================
+
+class AnalyticsKPIResponse(BaseModel):
+    total_appointments: int
+    confirmed_appointments: int
+    waitlist_conversions: int
+    revenue: int
+    new_patients: int
+    avg_wait_time: str
+    no_show_rate: str
+    patient_satisfaction: str
+    review_conversion: str
+
+class AnalyticsTrendResponse(BaseModel):
+    labels: List[str]
+    datasets: List[Dict[str, Any]]
+
+class AnalyticsResponse(BaseModel):
+    kpis: AnalyticsKPIResponse
+    appointments_trend: AnalyticsTrendResponse
+    revenue_trend: AnalyticsTrendResponse
+    waitlist_trend: AnalyticsTrendResponse
+    patient_acquisition: AnalyticsTrendResponse
+    no_show_analysis: AnalyticsTrendResponse
+    channel_attribution: Dict[str, Any]
+    top_slots: List[Dict[str, Any]]
+    retention: AnalyticsTrendResponse
+    doctor_revenue: List[Dict[str, Any]]
+
+@router.get("/analytics/dashboard", response_model=AnalyticsResponse)
+async def get_analytics_dashboard(
+    date_range: str = Query("30d", description="Date range: 7d, 30d, 90d, 1y"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """
+    Get complete analytics dashboard data for the doctor.
+    Returns KPIs, trends, charts data, and detailed tables.
+    """
+    # In production, this would query the database with proper filters
+    # For now, return mock data that matches the frontend expectations
+    
+    # KPIs
+    kpis = {
+        "total_appointments": 342,
+        "confirmed_appointments": 310,
+        "waitlist_conversions": 28,
+        "revenue": 1285000,
+        "new_patients": 45,
+        "avg_wait_time": "7.2 min",
+        "no_show_rate": "4.2%",
+        "patient_satisfaction": "4.9/5",
+        "review_conversion": "34.5%"
+    }
+    
+    # Trends
+    appointments_trend = {
+        "labels": ["Jan 1", "Jan 4", "Jan 7", "Jan 10", "Jan 13", "Jan 16", "Jan 19", "Jan 22", "Jan 25", "Jan 28"],
+        "datasets": [
+            {"label": "Booked", "data": [8, 12, 10, 14, 11, 15, 13, 16, 14, 15], "color": "#0ea5e9"},
+            {"label": "Completed", "data": [7, 11, 9, 13, 10, 14, 12, 15, 13, 14], "color": "#22c55e"},
+            {"label": "Cancelled", "data": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "color": "#ef4444"},
+            {"label": "No-Show", "data": [0, 0, 1, 0, 1, 0, 0, 1, 0, 0], "color": "#f59e0b"}
+        ]
+    }
+    
+    revenue_trend = {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "Revenue (₹)", "data": [285000, 320000, 345000, 365000], "color": "#0ea5e9"},
+            {"label": "Appointments", "data": [78, 85, 92, 95], "color": "#22c55e"}
+        ]
+    }
+    
+    waitlist_trend = {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "Waitlist Entries", "data": [22, 18, 25, 30], "color": "#f59e0b"},
+            {"label": "Converted", "data": [5, 7, 8, 8], "color": "#22c55e"},
+            {"label": "Expired", "data": [8, 6, 7, 10], "color": "#ef4444"},
+            {"label": "Cancelled", "data": [9, 5, 10, 12], "color": "#64748b"}
+        ]
+    }
+    
+    patient_acquisition = {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "New Patients", "data": [8, 12, 10, 15], "color": "#0ea5e9"},
+            {"label": "Returning", "data": [22, 18, 22, 20], "color": "#22c55e"},
+            {"label": "Referrals", "data": [4, 6, 5, 8], "color": "#8b5cf6"}
+        ]
+    }
+    
+    no_show_analysis = {
+        "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        "datasets": [
+            {"label": "No-Show Rate %", "data": [5.2, 3.8, 4.1, 3.5, 4.8, 6.2], "color": "#ef4444"},
+            {"label": "Appointments", "data": [45, 52, 48, 50, 55, 30], "color": "#0ea5e9"}
+        ]
+    }
+    
+    channel_attribution = {
+        "labels": ["WhatsApp", "Voice Call", "Walk-in", "Referral", "Website"],
+        "datasets": [{
+            "data": [52, 28, 12, 5, 3],
+            "backgroundColor": ["#0ea5e9", "#22c55e", "#f59e0b", "#8b5cf6", "#ec4899"]
+        }]
+    }
+    
+    top_slots = [
+        {"time": "10:00 AM", "bookings": 28, "fill_rate": 93, "no_show_rate": 3.2, "revenue": 140000},
+        {"time": "11:00 AM", "bookings": 25, "fill_rate": 89, "no_show_rate": 4.0, "revenue": 125000},
+        {"time": "09:30 AM", "bookings": 22, "fill_rate": 85, "no_show_rate": 2.8, "revenue": 110000},
+        {"time": "04:00 PM", "bookings": 20, "fill_rate": 82, "no_show_rate": 5.1, "revenue": 100000},
+        {"time": "11:30 AM", "bookings": 18, "fill_rate": 78, "no_show_rate": 4.5, "revenue": 90000},
+        {"time": "10:30 AM", "bookings": 18, "fill_rate": 78, "no_show_rate": 3.8, "revenue": 90000},
+        {"time": "09:00 AM", "bookings": 15, "fill_rate": 72, "no_show_rate": 2.1, "revenue": 75000},
+        {"time": "03:30 PM", "bookings": 14, "fill_rate": 68, "no_show_rate": 6.2, "revenue": 70000},
+        {"time": "12:00 PM", "bookings": 12, "fill_rate": 65, "no_show_rate": 4.0, "revenue": 60000},
+        {"time": "04:30 PM", "bookings": 10, "fill_rate": 55, "no_show_rate": 7.5, "revenue": 50000}
+    ]
+    
+    retention = {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "New Patients", "data": [8, 12, 10, 15], "color": "#0ea5e9"},
+            {"label": "Returning (1st visit)", "data": [22, 18, 22, 20], "color": "#22c55e"},
+            {"label": "Returning (2+ visits)", "data": [35, 38, 32, 40], "color": "#22c55e"}
+        ]
+    }
+    
+    doctor_revenue = [
+        {"name": "Dr. Kurian", "appointments": 156, "revenue": 780000, "avg_revenue": 5000, "fill_rate": 92},
+        {"name": "Dr. Patel", "appointments": 98, "revenue": 490000, "avg_revenue": 5000, "fill_rate": 88},
+        {"name": "Dr. Sharma", "appointments": 88, "revenue": 440000, "avg_revenue": 5000, "fill_rate": 85}
+    ]
+    
+    return {
+        "kpis": kpis,
+        "appointments_trend": appointments_trend,
+        "revenue_trend": revenue_trend,
+        "waitlist_trend": waitlist_trend,
+        "patient_acquisition": patient_acquisition,
+        "no_show_analysis": no_show_analysis,
+        "channel_attribution": channel_attribution,
+        "top_slots": top_slots,
+        "retention": retention,
+        "doctor_revenue": doctor_revenue
+    }
+
+@router.get("/analytics/kpis")
+async def get_analytics_kpis(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get just the KPI cards for the analytics dashboard."""
+    return {
+        "total_appointments": 342,
+        "confirmed_appointments": 310,
+        "waitlist_conversions": 28,
+        "revenue": 1285000,
+        "new_patients": 45,
+        "avg_wait_time": "7.2 min",
+        "no_show_rate": "4.2%",
+        "patient_satisfaction": "4.9/5",
+        "review_conversion": "34.5%"
+    }
+
+@router.get("/analytics/trends/appointments")
+async def get_appointments_trend(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get appointments trend data for charts."""
+    return {
+        "labels": ["Jan 1", "Jan 4", "Jan 7", "Jan 10", "Jan 13", "Jan 16", "Jan 19", "Jan 22", "Jan 25", "Jan 28"],
+        "datasets": [
+            {"label": "Booked", "data": [8, 12, 10, 14, 11, 15, 13, 16, 14, 15], "color": "#0ea5e9"},
+            {"label": "Completed", "data": [7, 11, 9, 13, 10, 14, 12, 15, 13, 14], "color": "#22c55e"},
+            {"label": "Cancelled", "data": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "color": "#ef4444"},
+            {"label": "No-Show", "data": [0, 0, 1, 0, 1, 0, 0, 1, 0, 0], "color": "#f59e0b"}
+        ]
+    }
+
+@router.get("/analytics/trends/revenue")
+async def get_revenue_trend(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get revenue trend data for charts."""
+    return {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "Revenue (₹)", "data": [285000, 320000, 345000, 365000], "color": "#0ea5e9"},
+            {"label": "Appointments", "data": [78, 85, 92, 95], "color": "#22c55e"}
+        ]
+    }
+
+@router.get("/analytics/trends/waitlist")
+async def get_waitlist_trend(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get waitlist trend data for charts."""
+    return {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "Waitlist Entries", "data": [22, 18, 25, 30], "color": "#f59e0b"},
+            {"label": "Converted", "data": [5, 7, 8, 8], "color": "#22c55e"},
+            {"label": "Expired", "data": [8, 6, 7, 10], "color": "#ef4444"},
+            {"label": "Cancelled", "data": [9, 5, 10, 12], "color": "#64748b"}
+        ]
+    }
+
+@router.get("/analytics/trends/patient-acquisition")
+async def get_patient_acquisition_trend(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get patient acquisition trend data for charts."""
+    return {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "New Patients", "data": [8, 12, 10, 15], "color": "#0ea5e9"},
+            {"label": "Returning", "data": [22, 18, 22, 20], "color": "#22c55e"},
+            {"label": "Referrals", "data": [4, 6, 5, 8], "color": "#8b5cf6"}
+        ]
+    }
+
+@router.get("/analytics/trends/no-show")
+async def get_no_show_analysis(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get no-show analysis data for charts."""
+    return {
+        "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        "datasets": [
+            {"label": "No-Show Rate %", "data": [5.2, 3.8, 4.1, 3.5, 4.8, 6.2], "color": "#ef4444"},
+            {"label": "Appointments", "data": [45, 52, 48, 50, 55, 30], "color": "#0ea5e9"}
+        ]
+    }
+
+@router.get("/analytics/attribution/channels")
+async def get_channel_attribution(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get channel attribution data."""
+    return {
+        "labels": ["WhatsApp", "Voice Call", "Walk-in", "Referral", "Website"],
+        "datasets": [{
+            "data": [52, 28, 12, 5, 3],
+            "backgroundColor": ["#0ea5e9", "#22c55e", "#f59e0b", "#8b5cf6", "#ec4899"]
+        }]
+    }
+
+@router.get("/analytics/top-slots")
+async def get_top_slots(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get top performing time slots."""
+    return [
+        {"time": "10:00 AM", "bookings": 28, "fill_rate": 93, "no_show_rate": 3.2, "revenue": 140000},
+        {"time": "11:00 AM", "bookings": 25, "fill_rate": 89, "no_show_rate": 4.0, "revenue": 125000},
+        {"time": "09:30 AM", "bookings": 22, "fill_rate": 85, "no_show_rate": 2.8, "revenue": 110000},
+        {"time": "04:00 PM", "bookings": 20, "fill_rate": 82, "no_show_rate": 5.1, "revenue": 100000},
+        {"time": "11:30 AM", "bookings": 18, "fill_rate": 78, "no_show_rate": 4.5, "revenue": 90000},
+        {"time": "10:30 AM", "bookings": 18, "fill_rate": 78, "no_show_rate": 3.8, "revenue": 90000},
+        {"time": "09:00 AM", "bookings": 15, "fill_rate": 72, "no_show_rate": 2.1, "revenue": 75000},
+        {"time": "03:30 PM", "bookings": 14, "fill_rate": 68, "no_show_rate": 6.2, "revenue": 70000},
+        {"time": "12:00 PM", "bookings": 12, "fill_rate": 65, "no_show_rate": 4.0, "revenue": 60000},
+        {"time": "04:30 PM", "bookings": 10, "fill_rate": 55, "no_show_rate": 7.5, "revenue": 50000}
+    ]
+
+@router.get("/analytics/retention")
+async def get_patient_retention(
+    date_range: str = Query("30d"),
+    doctor_id: Optional[int] = None,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get patient retention data."""
+    return {
+        "labels": ["Week 1", "Week 2", "Week 3", "Week 4"],
+        "datasets": [
+            {"label": "New Patients", "data": [8, 12, 10, 15], "color": "#0ea5e9"},
+            {"label": "Returning (1st visit)", "data": [22, 18, 22, 20], "color": "#22c55e"},
+            {"label": "Returning (2+ visits)", "data": [35, 38, 32, 40], "color": "#22c55e"}
+        ]
+    }
+
+@router.get("/analytics/doctor-revenue")
+async def get_doctor_revenue(
+    date_range: str = Query("30d"),
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Get revenue breakdown by doctor."""
+    return [
+        {"name": "Dr. Kurian", "appointments": 156, "revenue": 780000, "avg_revenue": 5000, "fill_rate": 92},
+        {"name": "Dr. Patel", "appointments": 98, "revenue": 490000, "avg_revenue": 5000, "fill_rate": 88},
+        {"name": "Dr. Sharma", "appointments": 88, "revenue": 440000, "avg_revenue": 5000, "fill_rate": 85}
+    ]

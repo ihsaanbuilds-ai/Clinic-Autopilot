@@ -252,6 +252,12 @@ async def doctor_dashboard_page():
     with open("app/templates/doctor/dashboard.html", "r") as f:
         return HTMLResponse(content=f.read())
 
+@app.get("/doctor/analytics", response_class=HTMLResponse)
+async def doctor_analytics_page():
+    """Serve Doctor Analytics Dashboard."""
+    with open("app/templates/doctor/analytics.html", "r") as f:
+        return HTMLResponse(content=f.read())
+
 # WebRTC API endpoints
 @app.post("/api/webrtc/start-call")
 async def webrtc_start_call(request: Request, clinic_id: str = Depends(require_clinic_id)):
