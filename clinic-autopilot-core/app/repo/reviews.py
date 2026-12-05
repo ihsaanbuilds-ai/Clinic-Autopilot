@@ -148,6 +148,24 @@ async def record_feedback(pc_id: int, feedback_score: int, clinic_id: str = None
     )
     return result > 0
 
+async def mark_review_clicked(pc_id: int, clinic_id: str = None) -> bool:
+    """Mark that patient clicked the Google Review link."""
+    result = await execute(
+        "UPDATE post_consultations SET review_clicked = true, review_clicked_at = NOW() WHERE id = :id",
+        {"id": pc_id},
+        clinic_id
+    )
+    return result > 0
+
+async def mark_review_submitted(pc_id: int, clinic_id: str = None) -> bool:
+    """Mark that patient submitted a Google Review."""
+    result = await execute(
+        "UPDATE post_consultations SET review_submitted = true, review_submitted_at = NOW() WHERE id = :id",
+        {"id": pc_id},
+        clinic_id
+    )
+    return result > 0
+
 async def get_post_consultation_by_appointment(appointment_id: int, clinic_id: str = None) -> Optional[PostConsultation]:
     """Get post-consultation by appointment ID."""
     row = await fetch_one(
@@ -156,3 +174,76 @@ async def get_post_consultation_by_appointment(appointment_id: int, clinic_id: s
         clinic_id
     )
     return PostConsultation(**row) if row else None
+
+async def get_post_consultations_stats(clinic_id: str = None) -> Dict[str, Any]:
+    """Get detailed post-consultation statistics."""
+    from app.repo.base import fetch_one
+    
+    stats = {}
+    
+    # Pending (awaiting send)
+    pending = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE status = 'pending'",
+        {}, clinic_id
+    )
+    stats["pending"] = pending["count"] if pending else 0
+    
+    # Sent (awaiting response)
+    sent = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE status = 'sent'",
+        {}, clinic_id
+    )
+    stats["sent"] = sent["count"] if sent else 0
+    
+    # Completed (feedback received)
+    completed = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE status = 'completed'",
+        {}, clinic_id
+    )
+    stats["completed"] = completed["count"] if completed else 0
+    
+    # Positive feedback (4-5)
+    positive = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE feedback_score >= 4",
+        {}, clinic_id
+    )
+    stats["positive_feedback"] = completed["count"] if completed else 0
+    
+    # Negative feedback (1-3)
+    negative = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE feedback_score BETWEEN 1 AND 3",
+        {}, clinic_id
+    )
+    stats["negative_feedback"] = negative["count"] if negative else 0
+    
+    # Review clicked
+    clicked = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE review_clicked = true",
+        {}, clinic_id
+    )
+    stats["review_clicked"] = clicked["count"] if clicked else 0
+    
+    # Review submitted
+    submitted = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE review_submitted = true",
+        {}, clinic_id
+    )
+    stats["review_submitted"] = submitted["count"] if submitted else 0
+    
+    # Conversion rate
+    completed_count = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE status = 'completed'",
+        {}, clinic_id
+    )
+    review_submitted = await fetch_one(
+        "SELECT COUNT(*) as count FROM post_consultations WHERE review_submitted = true",
+        {}, clinic_id
+    )
+    completed_count = completed_count["count"] if completed_count else 0
+    submitted_count = submitted_count["count"] if submitted_count else 0
+    
+    stats["review_conversion_rate"] = round(
+        (submitted_count / completed_count * 100) if completed_count > 0 else 0, 1
+    )
+    
+    return stats

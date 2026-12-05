@@ -128,6 +128,15 @@ def add_scheduled_jobs(clinic_id: str, tz: ZoneInfo):
         id="waitlist_expiry",
         replace_existing=True,
     )
+    
+    # Follow-up reminders at 10:00 AM (for patients who didn't respond to yesterday's follow-up)
+    scheduler.add_job(
+        run_followup_reminders,
+        CronTrigger(hour=10, minute=0, timezone=tz),
+        args=[clinic_id],
+        id="followup_reminders",
+        replace_existing=True,
+    )
 
 async def run_doctor_briefing(clinic_id: str):
     """Send morning briefing to doctors via WhatsApp."""
@@ -197,6 +206,15 @@ async def run_waitlist_expiry(clinic_id: str):
             logger.info(f"Processed {len(results)} waitlist expiries")
     except Exception as e:
         logger.error(f"Waitlist expiry failed: {e}")
+
+async def run_followup_reminders(clinic_id: str):
+    """Send follow-up reminders to patients who haven't responded within 24h."""
+    try:
+        from app.domain.followup import send_followup_reminders
+        result = await send_followup_reminders(clinic_id)
+        logger.info(f"Follow-up reminders: {result}")
+    except Exception as e:
+        logger.error(f"Follow-up reminders failed: {e}")
 
 app = FastAPI(
     title="Clinic Autopilot Core",

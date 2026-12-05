@@ -682,3 +682,94 @@ async def get_agent_status(clinic_id: str = Depends(require_clinic_id)):
             "Blocked tomorrow afternoon per request"
         ]
     }
+
+# ==================== FOLLOW-UP & REVIEWS ====================
+
+@router.get("/followup/stats")
+async def get_followup_stats(clinic_id: str = Depends(require_clinic_id)):
+    """Get follow-up and review statistics for doctor dashboard."""
+    from app.repo.reviews import get_post_consultations_stats
+    stats = await get_post_consultations_stats(clinic_id)
+    return stats
+
+@router.post("/followup/trigger")
+async def trigger_followups(
+    days_ago: int = 2,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Manually trigger follow-up dispatch."""
+    from app.domain.followup import dispatch_followups
+    result = await dispatch_followups(days_ago, clinic_id)
+    return result
+
+@router.post("/followup/reminders/trigger")
+async def trigger_followup_reminders(
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Manually trigger follow-up reminders."""
+    from app.domain.followup import send_followup_reminders
+    result = await send_followup_reminders(clinic_id)
+    return result
+
+@router.post("/review/click")
+async def track_review_click(
+    phone: str,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Track when patient clicks Google Review link."""
+    from app.domain.followup import handle_review_click
+    message = await handle_review_click(phone, clinic_id)
+    if message:
+        # Send thank you message via WhatsApp
+        from app.channels.whatsapp import send_whatsapp_message
+        await send_whatsapp_message(phone, message, clinic_id=clinic_id)
+        return {"success": True, "message": "Thank you message sent"}
+    return {"success": False, "message": "No pending review found"}
+
+@router.post("/review/submit")
+async def track_review_submit(
+    phone: str,
+    clinic_id: str = Depends(require_clinic_id)
+):
+    """Track when patient submits a Google Review."""
+    from app.repo.reviews import get_post_consultation_by_appointment, mark_review_submitted
+    from app.repo.base import fetch_one
+    from app.repo.patients import get_patient_by_phone
+    
+    # Find recent post-consultation for this patient
+    pc_row = await fetch_one(
+        """
+        SELECT pc.* FROM post_consultations pc
+        JOIN appointments a ON pc.appointment_id = a.id
+        JOIN patients p ON a.patient_id = p.id
+        WHERE p.phone LIKE :phone
+        AND pc.feedback_score >= 4
+        AND pc.review_submitted = false
+        ORDER BY pc.id DESC LIMIT 1
+        """,
+        {"phone": f"%{phone[-10:]}%"},
+        clinic_id
+    )
+    
+    if not pc_row:
+        return {"success": False, "message": "No pending review found"}
+    
+    # Mark review as submitted
+    await mark_review_submitted(pc_row["id"], clinic_id)
+    
+    # Send thank you message
+    patient = await get_patient_by_phone(phone, clinic_id)
+    lang = patient.get("language", "en") if patient else "en"
+    
+    from app.domain.followup import build_thank_you_after_review, get_template
+    template = FOLLOWUP_TEMPLATES.get("en", FOLLOWUP_TEMPLATES["en"])
+    if "en" in ["hi", "ta", "te", "mr", "gu", "bn", "kn", "ml"]:
+        pass  # Use default for now
+    
+    # Simple thank you
+    message = f"Thank you for leaving a review! 🌟 Your feedback helps other patients find great care. We truly appreciate it! 🙏"
+    
+    from app.channels.whatsapp import send_whatsapp_message
+    await send_whatsapp_message(phone, message, clinic_id=clinic_id)
+    
+    return {"success": True, "message": "Review submission tracked, thank you sent"}
