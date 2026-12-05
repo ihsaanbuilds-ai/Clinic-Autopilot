@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 from app.api.routes import router as api_router
 from app.api.doctor_routes import router as doctor_router
 from app.api.patient_routes import router as patient_router
+from app.api.billing_routes import router as billing_router
 
 # Import WebRTC voice
 from app.channels.webrtc_voice import voice_handler
@@ -239,6 +240,7 @@ app.add_middleware(
 app.include_router(api_router, prefix="/api")
 app.include_router(doctor_router, prefix="/api")
 app.include_router(patient_router, prefix="/api")
+app.include_router(billing_router, prefix="/api")
 
 # Include WebRTC voice routes (from aiohttp app)
 # Mount WebRTC test page

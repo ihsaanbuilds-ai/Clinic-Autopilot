@@ -1307,13 +1307,17 @@
             renderPrescriptionsList('prescriptionsList', list);
         }
 
-        function renderPayments() {
-            const list = [
-                { id: 1, date: '2024-01-10', amount: 1500, status: 'paid', doctor: 'Dr. Kurian' },
-                { id: 2, date: '2024-01-05', amount: 2000, status: 'paid', doctor: 'Dr. Patel' },
-                { id: 3, date: '2024-01-15', amount: 1500, status: 'pending', doctor: 'Dr. Sharma' }
-            ];
-            renderPaymentsList('paymentsList', list);
+        async function renderPayments() {
+            try {
+                const response = await fetch(`/api/patient/payments?patient_phone=${encodeURIComponent(state.patient.phone)}`, {
+                    headers: { 'X-Clinic-ID': 'test-clinic' }
+                });
+                const data = await response.json();
+                renderPaymentsList('paymentsList', data.payments || []);
+            } catch (error) {
+                console.error('Failed to load payments:', error);
+                renderPaymentsList('paymentsList', []);
+            }
         }
 
         function renderProfile() {
@@ -1391,6 +1395,14 @@
                             <span class="payment-status status-${p.status}">${t(p.status)}</span>
                         </div>
                     </div>
+                    ${p.status === 'pending' ? `
+                    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                        <button class="btn btn-primary btn-small" style="width: 100%;" onclick="showPaymentOptions(${p.id})">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 0-4 4v10a4 4 0 0 0 8 0V6a4 4 0 0 0-4-4z"/><path d="M2 22h20"/></svg>
+                            Pay Now - ₹${p.amount.toLocaleString()}
+                        </button>
+                    </div>
+                    ` : ''}
                 </div>
             `).join('');
         }
@@ -1409,6 +1421,124 @@
             document.getElementById('bookingModal').classList.remove('active');
             document.body.style.overflow = '';
             document.getElementById('bookingForm').reset();
+        }
+
+        // ==================== PAYMENT FLOW ====================
+        async function showPaymentOptions(invoiceId) {
+            try {
+                const response = await fetch(`/api/patient/${state.patient.phone}/payment-options?invoice_id=${invoiceId}`, {
+                    headers: { 'X-Clinic-ID': 'test-clinic' }
+                });
+                const data = await response.json();
+                
+                if (!data.success) {
+                    showToast(data.message || 'Failed to load payment options', 'error');
+                    return;
+                }
+                
+                showPaymentModal(data);
+            } catch (error) {
+                console.error('Failed to load payment options:', error);
+                showToast('Failed to load payment options', 'error');
+            }
+        }
+
+        function showPaymentModal(data) {
+            // Create modal for payment options
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+                    <header class="modal-header">
+                        <h2 id="paymentModalTitle">Pay Invoice ${data.invoice.number}</h2>
+                        <button class="modal-close" onclick="closePaymentModal()" aria-label="Close">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </header>
+                    <div class="modal-body">
+                        <div style="margin-bottom: 20px; padding: 16px; background: var(--bg); border-radius: 12px;">
+                            <div style="font-weight: 600; margin-bottom: 8px;">Invoice: ${data.invoice.number}</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">₹${data.invoice.total.toLocaleString()}</div>
+                            <div style="color: var(--text-muted); font-size: 0.875rem;">Due: 7 days from invoice date</div>
+                        </div>
+                        
+                        <h4 style="margin-bottom: 12px; font-size: 0.9rem;">Choose Payment Method</h4>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px;">
+                            ${data.methods.map(m => `
+                                <button class="btn ${m.id === 'upi' ? 'btn-primary' : 'btn-ghost'}" style="padding: 16px; justify-content: center;" onclick="selectPaymentMethod('${m.id}')">
+                                    <span style="font-size: 1.5rem;">${m.icon}</span>
+                                    <span>${m.name}</span>
+                                    ${m.recommended ? '<span style="font-size: 0.7rem; background: var(--success); color: white; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">Recommended</span>' : ''}
+                                </button>
+                            `).join('')}
+                        </div>
+                        
+                        <div id="qrCodeContainer" style="display: none; text-align: center; margin-top: 16px; padding: 16px; background: var(--bg); border-radius: 12px;">
+                            <p style="font-weight: 500; margin-bottom: 12px;">Scan QR to pay via UPI</p>
+                            <img id="qrCodeImage" src="" alt="UPI QR Code" style="max-width: 200px; border-radius: 8px;">
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">Opens UPI app automatically</p>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="payNowBtn" style="width: 100%; margin-top: 16px;" disabled>
+                            Proceed to Pay
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            
+            // Store references
+            modal._invoiceId = data.invoice.id;
+            modal._paymentLink = data.payment_link;
+            modal._upiString = data.upi_string;
+            modal._selectedMethod = 'upi';
+        }
+
+        function closePaymentModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                document.body.style.overflow = '';
+                modal.remove();
+            }
+        }
+
+        function selectPaymentMethod(method) {
+            const modal = document.querySelector('.modal-overlay');
+            modal._selectedMethod = method;
+            
+            // Update button styles
+            modal.querySelectorAll('.modal-body .btn').forEach(btn => {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-ghost');
+            });
+            event.target.closest('.btn').classList.remove('btn-ghost');
+            event.target.closest('.btn').classList.add('btn-primary');
+            
+            // Show/hide QR code
+            const qrContainer = document.getElementById('qrCodeContainer');
+            const qrImage = document.getElementById('qrCodeImage');
+            const payBtn = document.getElementById('payNowBtn');
+            
+            if (method === 'upi') {
+                qrContainer.style.display = 'block';
+                qrImage.src = modal._upiString ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(modal._upiString)}` : '';
+                payBtn.disabled = false;
+                payBtn.textContent = 'Pay via UPI';
+            } else {
+                qrContainer.style.display = 'none';
+                payBtn.disabled = false;
+                payBtn.textContent = `Pay via ${method.charAt(0).toUpperCase() + method.slice(1)}`;
+            }
+        }
+
+        function closePaymentModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                document.body.style.overflow = '';
+                modal.remove();
+            }
         }
 
         // Generate time slots
