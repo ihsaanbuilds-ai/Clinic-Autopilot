@@ -143,4 +143,4 @@ prisma/migrations/.migration_lock.toml
 
 # Logs
 logs/
-*.log
+*.log.opencode/bin/opencode
