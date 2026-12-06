@@ -397,7 +397,7 @@ async def api_resolve_by_phone(phone: str, clinic_id: str = Depends(require_clin
 
 class SettingUpdate(BaseModel):
     key: str
-    value: Any
+    value: dict
 
 @router.get("/settings")
 async def api_get_settings(clinic_id: str = Depends(require_clinic_id)):

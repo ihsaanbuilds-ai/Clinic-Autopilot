@@ -31,6 +31,8 @@ from app.api.doctor_routes import router as doctor_router
 from app.api.patient_routes import router as patient_router
 from app.api.billing_routes import router as billing_router
 from app.api.pstn.routes import router as pstn_router
+from app.api.nosh.routes import router as nosh_router
+from app.api.prescription_routes import router as prescription_router
 
 # Import WebRTC voice
 from app.channels.webrtc_voice import voice_handler
@@ -132,6 +134,15 @@ def add_scheduled_jobs(clinic_id: str, tz: ZoneInfo):
         replace_existing=True,
     )
     
+    # No-show prediction at 6:00 AM (before clinic opens)
+    scheduler.add_job(
+        run_noshow_prediction,
+        CronTrigger(hour=6, minute=0, timezone=tz),
+        args=[clinic_id],
+        id="noshow_prediction",
+        replace_existing=True,
+    )
+    
     # Follow-up reminders at 10:00 AM (for patients who didn't respond to yesterday's follow-up)
     scheduler.add_job(
         run_followup_reminders,
@@ -219,6 +230,49 @@ async def run_followup_reminders(clinic_id: str):
     except Exception as e:
         logger.error(f"Follow-up reminders failed: {e}")
 
+async def run_noshow_prediction(clinic_id: str):
+    """Run no-show prediction for today's appointments and auto-promote waitlist for high-risk slots."""
+    try:
+        from app.ml.nosh_model import batch_predict_noshow
+        from app.repo.appointments import get_todays_appointments
+        from app.domain.waitlist import promote_waitlist_for_slot
+        from datetime import date
+        
+        # Get today's confirmed appointments
+        appointments = await get_todays_appointments(clinic_id)
+        confirmed = [a for a in appointments if a.status in ("confirmed", "booked")]
+        
+        if not confirmed:
+            logger.info(f"No appointments today for clinic {clinic_id}")
+            return
+        
+        # Get risk scores
+        appointment_ids = [a.id for a in confirmed]
+        risks = await batch_predict_noshow(appointment_ids, clinic_id)
+        
+        promoted_count = 0
+        high_risk_count = 0
+        
+        for risk in risks:
+            if risk.risk_score >= 60:  # HIGH or CRITICAL risk
+                high_risk_count += 1
+                # Try to promote waitlist for this slot
+                appt = next((a for a in confirmed if a.id == risk.appointment_id), None)
+                if appt:
+                    result = await promote_waitlist_for_slot(
+                        appt.doctor_id,
+                        appt.starts_at.date(),
+                        appt.starts_at.strftime("%H:%M"),
+                        clinic_id
+                    )
+                    if result:
+                        promoted_count += 1
+                        logger.info(f"Auto-promoted waitlist for high-risk appointment {risk.appointment_id}")
+        
+        logger.info(f"No-show prediction complete: {len(risks)} appointments scored, {high_risk_count} high-risk, {promoted_count} waitlist promotions")
+    except Exception as e:
+        logger.error(f"No-show prediction failed: {e}")
+
 app = FastAPI(
     title="Clinic Autopilot Core",
     description="Multi-tenant AI Receptionist for Clinics - Per-clinic worker",
@@ -243,6 +297,8 @@ app.include_router(doctor_router, prefix="/api")
 app.include_router(patient_router, prefix="/api")
 app.include_router(billing_router, prefix="/api")
 app.include_router(pstn_router, prefix="/api")
+app.include_router(nosh_router, prefix="/api")
+app.include_router(prescription_router)  # Already has /api/prescriptions prefix
 
 # Include WebRTC voice routes (from aiohttp app)
 # Mount WebRTC test page
